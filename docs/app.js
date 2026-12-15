@@ -23,6 +23,7 @@
 
   function colorFor(name) {
     const key = String(name || "").trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/i.test(key)) return key;
     if (PALETTE[key]) return PALETTE[key];
     // Deterministic fallback color for custom color names.
     let hash = 0;

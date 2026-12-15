@@ -15,7 +15,9 @@ Example item:
 { "id": "t-001", "name": "Navy crew tee", "type": "shirt", "color": "navy", "notes": "everyday" }
 ```
 
-The file can be either an array of items or `{ "updatedAt": "YYYY-MM-DD", "items": [...] }`.
+The file can be either an array of items or `{ "updatedAt": "YYYY-MM-DD", "items": [...] }`. Colors can be a named color (`navy`, `beige`, …) or a hex value (`#8a6f4e`).
+
+For a local form that adds/removes items without hand-editing JSON, run `python3 tools/admin.py` from the repo root and open http://127.0.0.1:8765 (see `tools/README.md`). It is local-only and not served by GitHub Pages.
 
 ## Passphrase gate (not real security)
 

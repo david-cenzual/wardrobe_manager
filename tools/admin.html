@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wardrobe · Add item</title>
+  <style>
+    :root {
+      --bg: #f5f2ec;
+      --surface: #fffdf9;
+      --ink: #1d2b25;
+      --muted: #6a756e;
+      --line: #e5e0d6;
+      --forest: #1f4d3c;
+      --leaf: #3d7a5b;
+      --lime: #c8e36b;
+      --shadow: 0 18px 44px rgba(31, 77, 60, 0.08);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    .hidden { display: none !important; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 24px 56px; }
+    header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.7rem; font-weight: 700; color: var(--leaf); margin: 0 0 8px; }
+    h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.9rem, 5vw, 2.7rem); line-height: 1.1; margin: 0; }
+    .sub { color: var(--muted); margin: 8px 0 0; font-size: 0.92rem; }
+    .local-badge {
+      background: var(--forest); color: var(--lime); border-radius: 999px;
+      padding: 8px 14px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; white-space: nowrap;
+    }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; margin: 0; }
+    .badge { background: #eee9dd; color: var(--forest); border-radius: 999px; padding: 6px 11px; font-size: 0.75rem; font-weight: 700; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 7px; }
+    input[type="text"], select, textarea {
+      width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px;
+      background: #fbf9f4; color: var(--ink); font: inherit; font-size: 0.92rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: 3px solid rgba(61, 122, 91, 0.22); border-color: var(--leaf); }
+    textarea { min-height: 84px; resize: vertical; }
+    .color-row { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: center; }
+    input[type="color"] {
+      width: 64px; height: 44px; padding: 3px; border: 1px solid var(--line);
+      border-radius: 10px; background: #fbf9f4; cursor: pointer;
+    }
+    .color-value { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 0.8rem; }
+    .swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15); background: #263b6b; }
+    .actions { display: flex; gap: 10px; margin-top: 22px; }
+    button { font: inherit; cursor: pointer; border-radius: 10px; padding: 11px 18px; font-weight: 700; border: 1px solid transparent; }
+    .primary { background: var(--forest); color: #fff; }
+    .primary:hover { background: var(--leaf); }
+    .secondary { background: transparent; color: var(--forest); border-color: var(--line); }
+    .secondary:hover { background: #eef1ea; }
+    .status { min-height: 1.4em; margin: 14px 0 0; font-size: 0.85rem; }
+    .status.ok { color: var(--leaf); }
+    .status.error { color: #b4492f; }
+    .status.info { color: var(--muted); }
+    .items { max-height: 620px; overflow-y: auto; margin: -4px -6px 0; padding: 4px 6px; }
+    .item { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0ece3; }
+    .item:last-child { border-bottom: 0; }
+    .dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.14); }
+    .item-name { font-weight: 700; font-size: 0.92rem; }
+    .item-meta { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+    .item-notes { color: var(--muted); font-size: 0.78rem; font-style: italic; }
+    .remove { background: transparent; color: #b4492f; border-color: #ecd9d1; padding: 6px 10px; font-size: 0.75rem; }
+    .remove:hover { background: #fbeeea; }
+    .empty { color: var(--muted); text-align: center; padding: 32px 0; font-size: 0.9rem; }
+    .foot { margin-top: 22px; color: var(--muted); font-size: 0.78rem; line-height: 1.6; }
+    code { background: #eee9dd; padding: 1px 5px; border-radius: 5px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } header { align-items: flex-start; flex-direction: column; } }
+    @media (max-width: 520px) { .wrap { padding: 20px 16px 40px; } .card { padding: 18px; } .actions { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <p class="eyebrow">Internal tool</p>
+        <h1>Add a piece of clothing</h1>
+        <p class="sub">Writes straight to <code>docs/data/wardrobe.json</code> in this repo.</p>
+      </div>
+      <span class="local-badge">Local only · 127.0.0.1</span>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-head">
+          <h2>New item</h2>
+          <span class="badge">One at a time</span>
+        </div>
+        <form id="item-form" autocomplete="off">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" placeholder="e.g. Navy crew tee" required maxlength="200" />
+          </div>
+
+          <div class="field">
+            <label for="type">Type</label>
+            <select id="type" required>
+              <option value="shirt">Shirt / T-shirt</option>
+              <option value="pants">Pants / Trousers</option>
+              <option value="shorts">Shorts</option>
+              <option value="skirt">Skirt</option>
+              <option value="dress">Dress</option>
+              <option value="shoes">Shoes</option>
+              <option value="outerwear">Outerwear</option>
+              <option value="accessory">Accessory</option>
+              <option value="suit">Suit</option>
+              <option value="__custom__">Custom type…</option>
+            </select>
+          </div>
+          <div class="field hidden" id="custom-type-wrap">
+            <label for="custom-type">Custom type name</label>
+            <input id="custom-type" type="text" placeholder="e.g. hoodie" maxlength="80" />
+          </div>
+
+          <div class="field">
+            <label for="color">Color</label>
+            <div class="color-row">
+              <select id="color" required>
+                <option value="navy">Navy</option>
+                <option value="black">Black</option>
+                <option value="white">White</option>
+                <option value="grey">Grey</option>
+                <option value="blue">Blue</option>
+                <option value="red">Red</option>
+                <option value="green">Green</option>
+                <option value="yellow">Yellow</option>
+                <option value="orange">Orange</option>
+                <option value="purple">Purple</option>
+                <option value="pink">Pink</option>
+                <option value="brown">Brown</option>
+                <option value="beige">Beige</option>
+                <option value="__custom__">Custom color…</option>
+              </select>
+              <input id="color-picker" type="color" value="#263b6b" title="Pick a color" aria-label="Color picker" />
+            </div>
+            <div class="color-value"><span class="swatch" id="swatch"></span><span id="color-value">navy · #263b6b</span></div>
+          </div>
+
+          <div class="field">
+            <label for="notes">Notes <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+            <textarea id="notes" placeholder="e.g. summer, everyday, needs ironing" maxlength="500"></textarea>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit">Add to wardrobe</button>
+            <button class="secondary" type="reset">Clear form</button>
+          </div>
+          <p id="status" class="status info" role="status" aria-live="polite"></p>
+        </form>
+        <p class="foot">A custom color is stored as a hex value (e.g. <code>#8a6f4e</code>), which the dashboard understands too.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Current wardrobe</h2>
+          <span class="badge" id="count">0 items</span>
+        </div>
+        <div class="items" id="items"><p class="empty">Loading…</p></div>
+        <p class="foot">After adding items, commit and push <code>docs/data/wardrobe.json</code> to update the public dashboard.</p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // Keep these in sync with the dashboard's PALETTE.
+      const NAMED_COLORS = {
+        navy: "#263b6b", black: "#2b2b2b", white: "#f4f2ec", grey: "#9aa0a0",
+        blue: "#4a7fb5", red: "#c8473f", green: "#3d7a5b", yellow: "#e3bb3b",
+        orange: "#d98a62", purple: "#7e5aa7", pink: "#d98fae", brown: "#8b5e3c",
+        beige: "#d8c9a8"
+      };
+
+      const byId = (id) => document.getElementById(id);
+      const form = byId("item-form");
+      const name = byId("name");
+      const type = byId("type");
+      const customTypeWrap = byId("custom-type-wrap");
+      const customType = byId("custom-type");
+      const color = byId("color");
+      const picker = byId("color-picker");
+      const swatch = byId("swatch");
+      const colorValue = byId("color-value");
+      const notes = byId("notes");
+      const status = byId("status");
+      const items = byId("items");
+      const count = byId("count");
+
+      const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+
+      function setStatus(text, kind) {
+        status.textContent = text;
+        status.className = `status ${kind}`;
+      }
+
+      function selectedColor() {
+        if (color.value === "__custom__") return picker.value;
+        return color.value;
+      }
+
+      function syncColor() {
+        if (color.value !== "__custom__") {
+          picker.value = NAMED_COLORS[color.value] || "#b8b1a3";
+        }
+        swatch.style.background = picker.value;
+        colorValue.textContent = `${selectedColor()} · ${picker.value}`;
+      }
+
+      function syncCustomType() {
+        const show = type.value === "__custom__";
+        customTypeWrap.classList.toggle("hidden", show);
+        customType.required = show;
+        if (!show) customType.value = "";
+      }
+
+      function dotFor(value) {
+        if (/^#[0-9a-f]{6}$/i.test(value)) return value;
+        return NAMED_COLORS[value.toLowerCase()] || "#b8b1a3";
+      }
+
+      async function api(path, options = {}) {
+        const res = await fetch(path, {
+          headers: { "Content-Type": "application/json" },
+          ...options
+        });
+        let data = {};
+        try { data = await res.json(); } catch (_) {}
+        if (!res.ok || !data.ok) throw new Error(data.error || `Request failed (${res.status})`);
+        return data;
+      }
+
+      async function loadItems() {
+        try {
+          const data = await api("/api/items");
+          count.textContent = `${data.items.length} items`;
+          if (!data.items.length) {
+            items.innerHTML = '<p class="empty">No items yet. Add one on the left.</p>';
+            return;
+          }
+          items.innerHTML = data.items.map((item) => `
+            <div class="item">
+              <span class="dot" style="background:${escapeHtml(dotFor(item.color))}"></span>
+              <div>
+                <div class="item-name">${escapeHtml(item.name || item.id)}</div>
+                <div class="item-meta">${escapeHtml(item.type)} · ${escapeHtml(item.color)} · ${escapeHtml(item.id)}</div>
+                ${item.notes ? `<div class="item-notes">${escapeHtml(item.notes)}</div>` : ""}
+              </div>
+              <button class="remove" type="button" data-id="${escapeHtml(item.id)}" data-name="${escapeHtml(item.name || item.id)}">Remove</button>
+            </div>`).join("");
+        } catch (err) {
+          items.innerHTML = `<p class="empty">${escapeHtml(err.message)}</p>`;
+        }
+      }
+
+      type.addEventListener("change", syncCustomType);
+      color.addEventListener("change", syncColor);
+      picker.addEventListener("input", () => {
+        color.value = "__custom__";
+        syncColor();
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const itemType = type.value === "__custom__" ? customType.value.trim() : type.value;
+        const payload = {
+          name: name.value.trim(),
+          type: itemType,
+          color: selectedColor(),
+          notes: notes.value.trim()
+        };
+        if (!payload.name || !payload.type) {
+          setStatus("Name and type are required.", "error");
+          return;
+        }
+        setStatus("Adding…", "info");
+        try {
+          const data = await api("/api/items", { method: "POST", body: JSON.stringify(payload) });
+          setStatus(`Added ${data.item.name} (${data.item.id}).`, "ok");
+          form.reset();
+          type.value = "shirt";
+          color.value = "navy";
+          syncCustomType();
+          syncColor();
+          await loadItems();
+        } catch (err) {
+          setStatus(err.message, "error");
+        }
+      });
+
+      items.addEventListener("click", async (event) => {
+        const button = event.target.closest("button.remove");
+        if (!button) return;
+        if (!window.confirm(`Remove "${button.dataset.name}" from the wardrobe?`)) return;
+        try {
+          await api("/api/items/delete", {
+            method: "POST",
+            body: JSON.stringify({ id: button.dataset.id })
+          });
+          setStatus("Item removed.", "ok");
+          await loadItems();
+        } catch (err) {
+          setStatus(err.message, "error");
+        }
+      });
+
+      type.value = "shirt";
+      color.value = "navy";
+      syncCustomType();
+      syncColor();
+      loadItems();
+    })();
+  </script>
+</body>
+</html>
