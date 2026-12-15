@@ -112,13 +112,50 @@
         </article>
       </section>
 
+      <section class="panel panel-check" aria-label="Comprobar antes de comprar">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Antes de comprar</p>
+            <h3 class="panel-title">¿Ya lo tienes?</h3>
+          </div>
+        </div>
+        <p class="check-lead">Busca por nombre, tipo o color para ver si ya tienes algo parecido.</p>
+        <div class="check-controls">
+          <label class="field">
+            <span class="field-label">Buscar</span>
+            <input id="check-q" class="input" type="search" placeholder="Ej. camiseta blanca" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field-label">Tipo</span>
+            <select id="check-type" class="input">
+              <option value="">Todos</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Color</span>
+            <select id="check-color" class="input">
+              <option value="">Todos</option>
+            </select>
+          </label>
+          <div class="field field-action">
+            <span class="field-label" aria-hidden="true">&nbsp;</span>
+            <button id="check-clear" class="btn btn-ghost" type="button">Limpiar</button>
+          </div>
+        </div>
+        <div id="check-summary" class="check-summary" aria-live="polite"></div>
+        <ul id="check-results" class="check-results" aria-label="Coincidencias"></ul>
+      </section>
+
       <section class="panel panel-table">
         <div class="panel-head">
           <div>
             <p class="panel-kicker">El detalle</p>
             <h3 class="panel-title">Todas las prendas</h3>
           </div>
-          <span class="panel-badge" id="badge-items">0 prendas</span>
+          <div class="panel-head-meta">
+            <span id="table-count" class="meta-muted"></span>
+            <span class="panel-badge" id="badge-items">0 prendas</span>
+          </div>
         </div>
         <div class="table-wrap">
           <table class="table">

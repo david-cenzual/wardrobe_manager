@@ -21,11 +21,23 @@
 
   const el = (id) => document.getElementById(id);
   const gate = el("gate");
-  const app = el("app");
+  const appRoot = el("app");
 
   const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[c]));
+
+  const normalizeText = (s) => String(s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  function tokensOf(s) {
+    const n = normalizeText(s);
+    return n ? n.split(" ").filter(Boolean) : [];
+  }
 
   function colorFor(name) {
     const key = String(name || "").trim().toLowerCase();
@@ -47,6 +59,52 @@
     return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"));
   }
 
+  function uniqueValues(items, field) {
+    return [...new Set(items.map((item) => String(item[field] || "Sin especificar")))]
+      .sort((a, b) => a.localeCompare(b, "es"));
+  }
+
+  function filterWardrobeItems(items, criteria) {
+    const qTokens = tokensOf((criteria && criteria.q) || "");
+    const type = String((criteria && criteria.type) || "");
+    const color = String((criteria && criteria.color) || "");
+    const active = qTokens.length > 0 || !!type || !!color;
+    const matches = [];
+
+    for (const item of items) {
+      const itemType = String(item.type || "Sin especificar");
+      const itemColor = String(item.color || "Sin especificar");
+      const haystack = normalizeText(`${item.name || ""} ${item.notes || ""}`);
+      const textMatch = qTokens.length > 0 && qTokens.every((t) => haystack.includes(t));
+      const typeMatch = !!type && itemType === type;
+      const colorMatch = !!color && itemColor === color;
+
+      if (qTokens.length > 0 && !textMatch) continue;
+      if (type && !typeMatch) continue;
+      if (color && !colorMatch) continue;
+
+      const selectedCount = (type ? 1 : 0) + (color ? 1 : 0);
+      const selectedMatchCount = (typeMatch ? 1 : 0) + (colorMatch ? 1 : 0);
+      const allSelectedMatch = selectedCount > 0 && selectedMatchCount === selectedCount;
+      // Fuerte: text token match, or both type and color were selected and both match.
+      // Similar: a single selected dimension matched (type-only or color-only) with no text match.
+      const strength = (textMatch || (allSelectedMatch && selectedCount === 2)) ? "fuerte" : "similar";
+      matches.push({ item, strength, textMatch, typeMatch, colorMatch });
+    }
+
+    return { matches, active, total: items.length };
+  }
+
+  function strengthLabel(strength) {
+    return strength === "fuerte" ? "Coincidencia fuerte" : "Similar";
+  }
+
+  function rowIdFor(item, index) {
+    const raw = String((item && (item.id || item.name)) || `item-${index}`);
+    const safe = raw.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+    return `item-${safe || index}`;
+  }
+
   function render(items, updatedAt) {
     const typeCounts = countBy(items, "type");
     const colorCounts = countBy(items, "color");
@@ -66,17 +124,91 @@
     el("updated").textContent = updatedAt ? `actualizado ${updatedAt}` : "datos cargados";
 
     const tbody = el("items-body");
-    if (!items.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty">Todavía no hay prendas.</td></tr>';
-    } else {
-      tbody.innerHTML = items.map((item) => `
-        <tr>
-          <td>${escapeHtml(item.name || item.id || "—")}</td>
-          <td><span class="tag">${escapeHtml(item.type || "Sin especificar")}</span></td>
-          <td><span class="color-chip"><span class="color-dot" style="background:${colorFor(item.color)}"></span>${escapeHtml(item.color || "Sin especificar")}</span></td>
-          <td>${escapeHtml(item.notes || "")}</td>
-        </tr>`).join("");
+    const tableCount = el("table-count");
+    const checkQ = el("check-q");
+    const checkType = el("check-type");
+    const checkColor = el("check-color");
+    const checkClear = el("check-clear");
+    const checkSummary = el("check-summary");
+    const checkResults = el("check-results");
+
+    function fillSelect(select, values) {
+      const current = select.value;
+      select.innerHTML = '<option value="">Todos</option>' + values
+        .map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`)
+        .join("");
+      if (values.includes(current)) select.value = current;
     }
+
+    fillSelect(checkType, uniqueValues(items, "type"));
+    fillSelect(checkColor, uniqueValues(items, "color"));
+
+    function renderTableAndCheck() {
+      const criteria = { q: checkQ.value, type: checkType.value, color: checkColor.value };
+      const { matches, active } = filterWardrobeItems(items, criteria);
+
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">Todavía no hay prendas.</td></tr>';
+      } else if (!matches.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">Sin resultados.</td></tr>';
+      } else {
+        tbody.innerHTML = matches.map(({ item }, index) => `
+          <tr id="${escapeHtml(rowIdFor(item, index))}" data-item-id="${escapeHtml(String(item.id || ""))}">
+            <td>${escapeHtml(item.name || item.id || "—")}</td>
+            <td><span class="tag">${escapeHtml(item.type || "Sin especificar")}</span></td>
+            <td><span class="color-chip"><span class="color-dot" style="background:${colorFor(item.color)}"></span>${escapeHtml(item.color || "Sin especificar")}</span></td>
+            <td>${escapeHtml(item.notes || "")}</td>
+          </tr>`).join("");
+      }
+
+      tableCount.textContent = active ? `Mostrando ${matches.length} de ${items.length} prendas` : "";
+
+      if (!active) {
+        checkSummary.textContent = "";
+        checkResults.innerHTML = "";
+        return;
+      }
+
+      checkSummary.textContent = matches.length
+        ? `Ya tienes ${matches.length} ${matches.length === 1 ? "prenda que coincide" : "prendas que coinciden"}.`
+        : "No tienes prendas que coincidan.";
+
+      checkResults.innerHTML = matches.slice(0, 5).map(({ item, strength }, index) => {
+        const id = rowIdFor(item, index);
+        return `
+          <li>
+            <button type="button" class="check-result" data-target="${escapeHtml(id)}">
+              <span class="check-result-name">${escapeHtml(item.name || item.id || "—")}</span>
+              <span class="check-result-meta">${escapeHtml(item.type || "Sin especificar")} · ${escapeHtml(item.color || "Sin especificar")}</span>
+              <span class="strength strength-${strength}">${escapeHtml(strengthLabel(strength))}</span>
+            </button>
+          </li>`;
+      }).join("");
+    }
+
+    checkQ.addEventListener("input", renderTableAndCheck);
+    checkType.addEventListener("change", renderTableAndCheck);
+    checkColor.addEventListener("change", renderTableAndCheck);
+    checkClear.addEventListener("click", () => {
+      checkQ.value = "";
+      checkType.value = "";
+      checkColor.value = "";
+      renderTableAndCheck();
+      checkQ.focus();
+    });
+    checkResults.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-target]");
+      if (!btn) return;
+      const row = document.getElementById(btn.getAttribute("data-target"));
+      if (!row) return;
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      row.classList.remove("row-highlight");
+      // restart animation
+      void row.offsetWidth;
+      row.classList.add("row-highlight");
+    });
+
+    renderTableAndCheck();
 
     if (typeof Chart === "undefined") {
       console.warn("Chart.js failed to load; charts skipped.");
@@ -144,7 +276,7 @@
 
   function showApp() {
     gate.classList.add("hidden");
-    app.classList.remove("hidden");
+    appRoot.classList.remove("hidden");
     loadData().catch((err) => {
       const stat = el("stat-total");
       stat.textContent = "!";
@@ -155,7 +287,7 @@
 
   function lock() {
     try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
-    app.classList.add("hidden");
+    appRoot.classList.add("hidden");
     gate.classList.remove("hidden");
     el("passphrase").value = "";
     el("gate-error").textContent = "";
@@ -174,6 +306,9 @@
   });
 
   el("lock-btn").addEventListener("click", lock);
+
+  // Test hook (no UI impact).
+  window.__wardrobe = { filterWardrobeItems, normalizeText, tokensOf };
 
   let unlocked = false;
   try { unlocked = sessionStorage.getItem(SESSION_KEY) === "1"; } catch (_) {}
