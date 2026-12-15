@@ -22,6 +22,12 @@ No dependencies beyond Python 3. The server binds to `127.0.0.1` only, so it is 
 - Named colors are stored as names (`navy`, `beige`, …). The color picker stores a hex value (`#8a6f4e`) when you choose **Custom color…**; the dashboard understands both.
 - After adding items, commit and push `docs/data/wardrobe.json` to update the public dashboard.
 
+## Categories
+
+The type dropdown is Spanish-first. `camisa` (dress shirt) and `camiseta` (t-shirt) are **separate types**, so they get separate counts and chart slices. Built-in options: `camisa`, `camiseta`, `pantalon`, `shorts`, `falda`, `vestido`, `sudadera`, `zapatos`, `chaqueta`, `accesorio`, `traje`, plus “Otro tipo…” for anything else. Pick one spelling and stick to it — `camisa` and `Camisa` count as different categories.
+
+IDs use a short prefix per type: `cm-001` for a camisa, `ct-001` for a camiseta, `pa-001` for pantalones, etc. Older English types (`shirt`, `pants`, …) are still accepted.
+
 ## Optional environment variables
 
 - `PORT` — change the port (default `8765`).
