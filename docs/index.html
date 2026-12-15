@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wardrobe dashboard</title>
+  <meta name="description" content="A simple personal wardrobe dashboard (counts and charts) powered by a JSON file." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="bg-shape bg-shape-a" aria-hidden="true"></div>
+  <div class="bg-shape bg-shape-b" aria-hidden="true"></div>
+
+  <!-- PASS GATE: client-side only. This is NOT real security on public GitHub Pages.
+       It blocks casual access. To change the passphrase, edit PASSPHRASE in app.js. -->
+  <div id="gate" class="gate">
+    <div class="gate-card">
+      <p class="eyebrow">Private wardrobe</p>
+      <h1 class="gate-title">Wardrobe<br><span class="accent">dashboard</span></h1>
+      <p class="gate-lead">A personal snapshot of what you own. Enter the passphrase to view it.</p>
+      <form id="gate-form" class="gate-form">
+        <label class="field-label" for="passphrase">Passphrase</label>
+        <div class="gate-row">
+          <input id="passphrase" class="input" type="password" autocomplete="current-password" placeholder="Enter passphrase" required />
+          <button class="btn" type="submit">Unlock</button>
+        </div>
+        <p id="gate-error" class="gate-error" role="status" aria-live="polite"></p>
+      </form>
+      <p class="gate-note">Client-side gate only (public static site). It deters casual access, not a determined person.</p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M8 4l-4 3 2 2v9h12V9l2-2-4-3-4 3-4-3z"/>
+            <path d="M9 18v-5a3 3 0 1 1 6 0v5"/>
+          </svg>
+        </div>
+        <div>
+          <p class="brand-name">Wardrobe</p>
+          <p class="brand-sub">personal inventory</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="updated" class="meta-pill">loading…</span>
+        <button id="lock-btn" class="btn btn-ghost" type="button" title="Lock the dashboard">Lock</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="hero">
+        <p class="eyebrow">Your closet, at a glance</p>
+        <h2 class="hero-title">The state of your <span class="accent">wardrobe</span></h2>
+        <p class="hero-lead">Counts and colors derived from <code>data/wardrobe.json</code>. Edit the file, push, and this page updates.</p>
+      </section>
+
+      <section class="stats" aria-label="Summary">
+        <article class="stat-card">
+          <p class="stat-label">Total items</p>
+          <p class="stat-value" id="stat-total">0</p>
+          <p class="stat-note">pieces in your wardrobe</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Types</p>
+          <p class="stat-value" id="stat-types">0</p>
+          <p class="stat-note">different categories</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Colors</p>
+          <p class="stat-value" id="stat-colors">0</p>
+          <p class="stat-note">in the palette</p>
+        </article>
+        <article class="stat-card stat-card-accent">
+          <p class="stat-label">Most common</p>
+          <p class="stat-value stat-value-text" id="stat-top">—</p>
+          <p class="stat-note" id="stat-top-note">top type</p>
+        </article>
+      </section>
+
+      <section class="charts">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">By category</p>
+              <h3 class="panel-title">Items per type</h3>
+            </div>
+            <span class="panel-badge" id="badge-type">0 types</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-type" aria-label="Bar chart of items by type" role="img"></canvas>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">By palette</p>
+              <h3 class="panel-title">Items per color</h3>
+            </div>
+            <span class="panel-badge" id="badge-color">0 colors</span>
+          </div>
+          <div class="chart-wrap chart-wrap-donut">
+            <canvas id="chart-color" aria-label="Donut chart of items by color" role="img"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel panel-table">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">The breakdown</p>
+            <h3 class="panel-title">All items</h3>
+          </div>
+          <span class="panel-badge" id="badge-items">0 items</span>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Type</th>
+                <th>Color</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="items-body">
+              <tr><td colspan="4" class="empty">No items yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Data source: <code>docs/data/wardrobe.json</code> · Hosted on GitHub Pages · No tracking, no backend.</p>
+    </footer>
+  </div>
+</body>
+</html>

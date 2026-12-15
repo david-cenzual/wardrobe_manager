@@ -1,0 +1,9 @@
+# wardrobe_manager
+
+Personal, zero-cost wardrobe dashboard. The app lives in [`docs/`](docs/README.md) and is designed to be served directly by GitHub Pages from the `/docs` folder.
+
+- Update inventory: edit `docs/data/wardrobe.json` and push.
+- View: counts by type/color, two charts, and a full item table.
+- Access: simple client-side passphrase gate (see `docs/README.md`; not real security).
+
+See `docs/README.md` for setup, data format, and GitHub Pages publishing steps.

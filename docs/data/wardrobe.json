@@ -1,0 +1,18 @@
+{
+  "updatedAt": "2026-12-15",
+  "items": [
+    { "id": "t-001", "name": "Navy crew tee", "type": "shirt", "color": "navy", "notes": "everyday" },
+    { "id": "t-002", "name": "White oxford", "type": "shirt", "color": "white", "notes": "smart casual" },
+    { "id": "t-003", "name": "Blue linen shirt", "type": "shirt", "color": "blue", "notes": "summer" },
+    { "id": "b-001", "name": "Black chinos", "type": "pants", "color": "black", "notes": "" },
+    { "id": "b-002", "name": "Grey joggers", "type": "pants", "color": "grey", "notes": "" },
+    { "id": "b-003", "name": "Beige shorts", "type": "pants", "color": "beige", "notes": "" },
+    { "id": "s-001", "name": "White sneakers", "type": "shoes", "color": "white", "notes": "" },
+    { "id": "s-002", "name": "Brown boots", "type": "shoes", "color": "brown", "notes": "" },
+    { "id": "o-001", "name": "Green raincoat", "type": "outerwear", "color": "green", "notes": "" },
+    { "id": "o-002", "name": "Olive field jacket", "type": "outerwear", "color": "green", "notes": "" },
+    { "id": "o-003", "name": "Charcoal overcoat", "type": "outerwear", "color": "grey", "notes": "winter" },
+    { "id": "a-001", "name": "Silver watch", "type": "accessory", "color": "grey", "notes": "" },
+    { "id": "a-002", "name": "Leather belt", "type": "accessory", "color": "brown", "notes": "" }
+  ]
+}
