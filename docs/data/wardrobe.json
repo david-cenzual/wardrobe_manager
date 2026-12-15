@@ -1,18 +1,334 @@
 {
+  "$schema": "./wardrobe.schema.json",
   "updatedAt": "2026-12-15",
   "items": [
-    { "id": "t-001", "name": "Navy crew tee", "type": "shirt", "color": "navy", "notes": "everyday" },
-    { "id": "t-002", "name": "White oxford", "type": "shirt", "color": "white", "notes": "smart casual" },
-    { "id": "t-003", "name": "Blue linen shirt", "type": "shirt", "color": "blue", "notes": "summer" },
-    { "id": "b-001", "name": "Black chinos", "type": "pants", "color": "black", "notes": "" },
-    { "id": "b-002", "name": "Grey joggers", "type": "pants", "color": "grey", "notes": "" },
-    { "id": "b-003", "name": "Beige shorts", "type": "pants", "color": "beige", "notes": "" },
-    { "id": "s-001", "name": "White sneakers", "type": "shoes", "color": "white", "notes": "" },
-    { "id": "s-002", "name": "Brown boots", "type": "shoes", "color": "brown", "notes": "" },
-    { "id": "o-001", "name": "Green raincoat", "type": "outerwear", "color": "green", "notes": "" },
-    { "id": "o-002", "name": "Olive field jacket", "type": "outerwear", "color": "green", "notes": "" },
-    { "id": "o-003", "name": "Charcoal overcoat", "type": "outerwear", "color": "grey", "notes": "winter" },
-    { "id": "a-001", "name": "Silver watch", "type": "accessory", "color": "grey", "notes": "" },
-    { "id": "a-002", "name": "Leather belt", "type": "accessory", "color": "brown", "notes": "" }
+    {
+      "id": "cam-001",
+      "name": "Camiseta TEX - 3XL - Verano",
+      "type": "camiseta básica",
+      "color": "blanco",
+      "notes": "verano, 3XL, TEX"
+    },
+    {
+      "id": "cam-002",
+      "name": "Camiseta DUSTIN - 2XL - Verano",
+      "type": "camiseta básica",
+      "color": "blanco",
+      "notes": "DUSTIN, 2XL, verano"
+    },
+    {
+      "id": "cmc-001",
+      "name": "Camisa 100% Algodón - TEX - 3XL - Verano",
+      "type": "camisa de manga corta",
+      "color": "blanco",
+      "notes": "100% Algodón, TEX, 3XL , verano"
+    },
+    {
+      "id": "cam-004",
+      "name": "Camiseta TEX - 3XL - Verano",
+      "type": "camiseta básica",
+      "color": "crudo"
+    },
+    {
+      "id": "ct-001",
+      "name": "Camiseta deporte ADIDAS - 2XL",
+      "type": "camiseta",
+      "color": "verde",
+      "notes": "deporte, 2XL"
+    },
+    {
+      "id": "ab-001",
+      "name": "Camiseta TEX - 2XL - Verano",
+      "type": "abrigo",
+      "color": "verde",
+      "notes": "2XL, verano"
+    },
+    {
+      "id": "cam-005",
+      "name": "Camiseta Ramones - SPRINGFIELD - XL - Verano",
+      "type": "camiseta estampada",
+      "color": "verde",
+      "notes": "ramones, SPRINGFIELD, XL, verano"
+    },
+    {
+      "id": "cam-006",
+      "name": "Camiseta Baby Yoda - XL",
+      "type": "camiseta estampada",
+      "color": "blanco",
+      "notes": "star wars, XL, verano"
+    },
+    {
+      "id": "cam-007",
+      "name": "Camiseta Clean Ocean TEX - 3XL - Verano",
+      "type": "camiseta estampada",
+      "color": "azul",
+      "notes": "verano, 3XL, TEX"
+    },
+    {
+      "id": "cam-008",
+      "name": "Camiseta TIMBERLAND - 2XL - Verano",
+      "type": "camiseta estampada",
+      "color": "azul",
+      "notes": "verano, TIMBERLAND, 2XL"
+    },
+    {
+      "id": "ct-002",
+      "name": "Camiseta PRIMARK - XL - Verano",
+      "type": "camiseta",
+      "color": "azul",
+      "notes": "XL, PRIMARK"
+    },
+    {
+      "id": "cam-009",
+      "name": "Camiseta PAMPLING - 2XL - Verano",
+      "type": "camiseta estampada",
+      "color": "azul marino",
+      "notes": "PAMPLING, 2XL, Verano"
+    },
+    {
+      "id": "cam-010",
+      "name": "Camiseta KAPPA - 2XL - Verano",
+      "type": "camiseta básica",
+      "color": "rojo",
+      "notes": "KAPPA, 2XL, verano"
+    },
+    {
+      "id": "cam-011",
+      "name": "Camiseta PAMPLING - XL - Verano",
+      "type": "camiseta estampada",
+      "color": "rosa",
+      "notes": "PAMPLING, XL, verano"
+    },
+    {
+      "id": "cam-012",
+      "name": "Camiseta Trabajo BBraun XL",
+      "type": "camiseta básica",
+      "color": "negro",
+      "notes": "trabajo, XL"
+    },
+    {
+      "id": "cam-013",
+      "name": "Camiseta KAPPA - 2XL - Verano",
+      "type": "camiseta básica",
+      "color": "negro",
+      "notes": "KAPPA, 2XL, verano"
+    },
+    {
+      "id": "cam-014",
+      "name": "Camiseta CLIQUE - 2XL - Verano",
+      "type": "camiseta básica",
+      "color": "negro",
+      "notes": "CLIQUE, 2XL, verano"
+    },
+    {
+      "id": "cam-015",
+      "name": "Camiseta PAMPLING - 2XL - Verano",
+      "type": "camiseta estampada",
+      "color": "negro",
+      "notes": "PAMPLING, 2XL, verano"
+    },
+    {
+      "id": "cam-016",
+      "name": "Camiseta Bulls - '47 - 2XL - Verano",
+      "type": "camiseta estampada",
+      "color": "negro",
+      "notes": "nba, '47, 2XL, verano"
+    },
+    {
+      "id": "cam-017",
+      "name": "Camiseta Deporte - OLD NAVEY - XL - Verano",
+      "type": "camiseta estampada",
+      "color": "negro",
+      "notes": "OLD NAVEY , XL, verano"
+    },
+    {
+      "id": "ci-001",
+      "name": "Camiseta térmica - TEX - 2XL",
+      "type": "camiseta interior",
+      "color": "negro",
+      "notes": "térmica, 2XL, TEX"
+    },
+    {
+      "id": "ci-002",
+      "name": "Camiseta térmica gruesa - TEX - 2XL",
+      "type": "camiseta interior",
+      "color": "negro",
+      "notes": "térmica, 2XL, TEX, gruesa"
+    },
+    {
+      "id": "ci-003",
+      "name": "Camiseta térmica gruesa - TEX - 2XL",
+      "type": "camiseta interior",
+      "color": "gris",
+      "notes": "térmica, 2XL, TEX, gruesa"
+    },
+    {
+      "id": "ctl-001",
+      "name": "Camiseta Team 1989 - SPRINGFIELD - 2XL - Invierno",
+      "type": "camiseta de manga larga",
+      "color": "azul marino",
+      "notes": "SPRINGFIELD, 2XL, invierno"
+    },
+    {
+      "id": "pan-001",
+      "name": "Pantalón - TEX - 52 - Invierno",
+      "type": "pantalón de pana",
+      "color": "azul marino",
+      "notes": "TEX, 52"
+    },
+    {
+      "id": "pan-002",
+      "name": "Pantalón - TERRANOVA - 52 - Invierno",
+      "type": "pantalón cargo",
+      "color": "verde",
+      "notes": "TERRANOVA, 52, invierno"
+    },
+    {
+      "id": "pv-001",
+      "name": "Pantalón - LEFTIES - 2XL - Invierno",
+      "type": "pantalón de vestir",
+      "color": "negro",
+      "notes": "LEFTIES, 2XL, invierno"
+    },
+    {
+      "id": "pc-001",
+      "name": "Pantalón - TIMBERLAND - 40 - Verano",
+      "type": "pantalón corto",
+      "color": "azul marino",
+      "notes": "TIMBERLAND, 40, verano"
+    },
+    {
+      "id": "cmc-002",
+      "name": "Camisa - H&M - XL - Verano",
+      "type": "camisa de manga corta",
+      "color": "azul marino",
+      "notes": "H&M, XL, verano"
+    },
+    {
+      "id": "cam-018",
+      "name": "Camisa Hawaiana - LEFTIES - 2XL - Verano",
+      "type": "camisa hawaiana",
+      "color": "crudo",
+      "notes": "verano, 2XL, LEFTIES"
+    },
+    {
+      "id": "po-001",
+      "name": "Polo - TEX - XL - Verano",
+      "type": "polo",
+      "color": "azul",
+      "notes": "verano, XL, TEX"
+    },
+    {
+      "id": "pv-002",
+      "name": "Pantalón - MACSON",
+      "type": "pantalón de vestir",
+      "color": "negro",
+      "notes": "MACSON"
+    },
+    {
+      "id": "am-001",
+      "name": "Americana - MACSON",
+      "type": "americana",
+      "color": "negro",
+      "notes": "MACSON"
+    },
+    {
+      "id": "ab-002",
+      "name": "Abrigo piel Chicago Bulls - NBA - XL - Invierno",
+      "type": "abrigo",
+      "color": "rojo",
+      "notes": "invierno, nba, XL"
+    },
+    {
+      "id": "cz-001",
+      "name": "Cazadora Outwear - TEX - 2XL",
+      "type": "cazadora",
+      "color": "negro",
+      "notes": "TEX, 2XL"
+    },
+    {
+      "id": "je-001",
+      "name": "Jersey - TEX  - XL - Invierno",
+      "type": "jersey",
+      "color": "marrón",
+      "notes": "invierno, XL, TEX"
+    },
+    {
+      "id": "je-002",
+      "name": "Jersey - TEX - 2XL - Invierno",
+      "type": "jersey",
+      "color": "blanco",
+      "notes": "invierno, 2XL, TEX"
+    },
+    {
+      "id": "sc-001",
+      "name": "Sudadera - BLUE BANNANA - 2XL - Invierno",
+      "type": "sudadera con capucha",
+      "color": "verde",
+      "notes": "invierno - 2XL - BLUE BANNANA"
+    },
+    {
+      "id": "je-003",
+      "name": "Jersey navideño - XL - LEFTIES - Invierno",
+      "type": "jersey",
+      "color": "rojo",
+      "notes": "invierno, XL, LEFTIES"
+    },
+    {
+      "id": "jer-001",
+      "name": "Jersey cuello alto - 2XL - PRIMARK - Invierno",
+      "type": "jersey de cuello alto",
+      "color": "blanco",
+      "notes": "invierno, 2XL, PRIMARK"
+    },
+    {
+      "id": "jer-002",
+      "name": "Jersey cuello alto - 2XL - TEX - Invierno",
+      "type": "jersey de cuello alto",
+      "color": "azul marino",
+      "notes": "invierno, 2XL, PRIMARK"
+    },
+    {
+      "id": "jer-003",
+      "name": "Jersey cuello alto - 2XL - TEX - Invierno",
+      "type": "jersey de cuello alto",
+      "color": "gris",
+      "notes": "invierno, 2XL, PRIMARK"
+    },
+    {
+      "id": "je-004",
+      "name": "Jersey - M - H&M - Invierno",
+      "type": "jersey",
+      "color": "gris",
+      "notes": "invierno, M, H&M"
+    },
+    {
+      "id": "cml-001",
+      "name": "Camisa - PRIMARK - 2XL - Verano",
+      "type": "camisa de manga larga",
+      "color": "blanco",
+      "notes": "verano, 2XL, PRIMARK"
+    },
+    {
+      "id": "cml-002",
+      "name": "Camisa - PRIMARK - 2XL - Verano",
+      "type": "camisa de manga larga",
+      "color": "azul marino",
+      "notes": "verano, 2XL, PRIMARK"
+    },
+    {
+      "id": "cam-019",
+      "name": "Camisa de franela - 2XL - LEFTIES - Invierno",
+      "type": "camisa de franela",
+      "color": "blanco",
+      "notes": "invierno, 2XL, LEFTIES"
+    },
+    {
+      "id": "pch-001",
+      "name": "Pantalón chándal deporte - ADIDAS - 2XL",
+      "type": "pantalón de chándal",
+      "color": "negro",
+      "notes": "ADIDAS, 2XL, deporte"
+    }
   ]
 }

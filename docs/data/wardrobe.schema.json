@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://david-cenzual.github.io/wardrobe_manager/data/wardrobe.schema.json",
+  "title": "Armario",
+  "description": "Esquema del inventario de prendas del armario. Solo se permiten prendas de los tipos definidos (sin accesorios).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "updatedAt",
+    "items"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Referencia opcional al esquema JSON."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de la última actualización (AAAA-MM-DD)."
+    },
+    "items": {
+      "type": "array",
+      "description": "Lista de prendas.",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type",
+        "color"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+-[0-9]{3,}$",
+          "description": "Identificador único estable de la prenda."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Nombre visible de la prenda."
+        },
+        "type": {
+          "type": "string",
+          "description": "Tipo de prenda. Debe ser uno de los tipos permitidos (sin accesorios).",
+          "enum": [
+            "abrigo",
+            "americana",
+            "anorak",
+            "bata",
+            "batín",
+            "bañador",
+            "bermuda vaquera",
+            "bermudas",
+            "bikini",
+            "blazer",
+            "blusa",
+            "body",
+            "camisa",
+            "camisa de franela",
+            "camisa de manga corta",
+            "camisa de manga larga",
+            "camisa de vestir",
+            "camisa hawaiana",
+            "camisa vaquera",
+            "camiseta",
+            "camiseta básica",
+            "camiseta de manga larga",
+            "camiseta de pijama",
+            "camiseta de tirantes",
+            "camiseta estampada",
+            "camiseta interior",
+            "camisón",
+            "capa",
+            "cazadora",
+            "chaleco",
+            "chaleco acolchado",
+            "chaqueta",
+            "chaqueta de punto",
+            "chaqueta vaquera",
+            "chaquetón",
+            "chubasquero",
+            "chándal",
+            "conjunto deportivo",
+            "cortavientos",
+            "cárdigan",
+            "falda",
+            "falda larga",
+            "falda midi",
+            "falda vaquera",
+            "forro polar",
+            "gabardina",
+            "impermeable",
+            "jersey",
+            "jersey de cuello alto",
+            "jersey de pico",
+            "jersey fino",
+            "kimono",
+            "leggins",
+            "mallas",
+            "minifalda",
+            "mono",
+            "mono corto",
+            "mono largo",
+            "pantalón",
+            "pantalón cargo",
+            "pantalón corto",
+            "pantalón de chándal",
+            "pantalón de lino",
+            "pantalón de pana",
+            "pantalón de pijama",
+            "pantalón de vestir",
+            "pantalón jogger",
+            "pantalón pitillo",
+            "pantalón vaquero",
+            "parka",
+            "peto",
+            "peto vaquero",
+            "pichi",
+            "pijama",
+            "plumífero",
+            "polo",
+            "poncho",
+            "ropa deportiva",
+            "sobrecamisa",
+            "sudadera",
+            "sudadera con capucha",
+            "sudadera con cremallera",
+            "sudadera oversize",
+            "top",
+            "traje",
+            "trench",
+            "túnica",
+            "vaqueros",
+            "vaqueros cortos",
+            "vestido",
+            "vestido camisero",
+            "vestido corto",
+            "vestido de punto",
+            "vestido largo"
+          ]
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Color principal: nombre conocido (p. ej. azul marino) o valor hexadecimal (#RRGGBB)."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Notas opcionales."
+        }
+      }
+    }
+  }
+}

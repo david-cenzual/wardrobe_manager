@@ -1,45 +1,50 @@
-# Wardrobe dashboard
+# Panel de armario
 
-A zero-cost, static dashboard for a personal wardrobe. It reads a JSON file and shows counts by **type** and **color** plus two simple charts (Chart.js from a CDN). No backend, no build step, no accounts. Host it on GitHub Pages.
+Panel estático y sin coste para un armario personal. Lee un archivo JSON y muestra recuentos por **tipo** y por **color**, además de dos gráficos sencillos (Chart.js desde CDN). Sin backend, sin compilación, sin cuentas. Se aloja en GitHub Pages.
 
-## How it works
+## Cómo funciona
 
-- `index.html`, `styles.css`, `app.js` — the whole app (plain HTML/CSS/JS).
-- `data/wardrobe.json` — your inventory. Each item has `id`, `type`, `color`, and optional `name`/`notes`.
-- Counts and charts are derived from the items; there's nothing else to maintain.
-- To update: edit `data/wardrobe.json`, commit, push. GitHub Pages re-serves the new file and the dashboard reflects it on reload (no caching used for the data fetch).
+- `index.html`, `styles.css`, `app.js` — toda la aplicación (HTML/CSS/JS plano).
+- `data/wardrobe.json` — tu inventario. Cada prenda tiene `id`, `name`, `type`, `color` y `notes` opcional.
+- `data/wardrobe.schema.json` — JSON Schema que define el modelo de datos y la lista de tipos de prenda permitidos.
+- Los recuentos y gráficos se calculan a partir de las prendas; no hay contadores que mantener.
+- Para actualizar: edita `data/wardrobe.json`, haz commit y push. GitHub Pages sirve el archivo nuevo y el panel lo refleja al recargar (la carga de datos no usa caché).
 
-Example item:
+Ejemplo de prenda:
 
 ```json
-{ "id": "t-001", "name": "Navy crew tee", "type": "shirt", "color": "navy", "notes": "everyday" }
+{ "id": "cm-001", "name": "Camisa blanca de lino", "type": "camisa", "color": "blanco", "notes": "verano" }
 ```
 
-The file can be either an array of items or `{ "updatedAt": "YYYY-MM-DD", "items": [...] }`. Colors can be a named color (`navy`, `beige`, …) or a hex value (`#8a6f4e`).
+El archivo puede ser una lista de prendas o un objeto `{ "$schema": "./wardrobe.schema.json", "updatedAt": "AAAA-MM-DD", "items": [...] }`. Los colores pueden ser un nombre conocido (`azul marino`, `beige`, …) o un valor hexadecimal (`#8a6f4e`).
 
-Counts group by the exact `type` string, so pick one spelling per category. Dress shirts and t-shirts are separate types: use `formal shirt` (or `camisa`) for dress shirts and `camiseta` for t-shirts. Other built-in types are `pantalon`, `shorts`, `falda`, `vestido`, `sudadera`, `zapatos`, `chaqueta`, `accesorio`, and `traje`; any other string is allowed too. IDs are generated per type with a short prefix (`fs-001`, `cm-001`, `ct-001`, …).
+## Modelo de datos (JSON Schema)
 
-For a local form that adds/removes items without hand-editing JSON, run `python3 tools/admin.py` from the repo root and open http://127.0.0.1:8765 (see `tools/README.md`). It is local-only and not served by GitHub Pages.
+El modelo está definido en `data/wardrobe.schema.json` (JSON Schema draft 2020-12). Reglas principales:
 
-## Passphrase gate (not real security)
+- Cada prenda necesita `id`, `name`, `type` y `color`; `notes` es opcional.
+- `type` debe ser uno de los tipos permitidos por el esquema (lista extensa de prendas, **sin accesorios** y sin tipos personalizados). Ejemplos: `camisa`, `camiseta`, `camiseta de manga larga`, `pantalón vaquero`, `vaqueros`, `sudadera`, `sudadera con capucha`, `jersey`, `chaqueta`, `abrigo`, `vestido`, `traje`, etc.
+- El panel agrupa por el texto exacto de `type`, así que usa siempre un tipo del esquema.
 
-The page asks for a passphrase before showing the data. It is implemented entirely in `app.js` (`PASSPHRASE`) and a `sessionStorage` flag. This is a **casual-access deterrent only**: GitHub Pages files are public and anyone can read the source and see the passphrase. Do not put genuinely sensitive data in the JSON.
+Para añadir o quitar prendas sin editar JSON a mano, usa la herramienta local: `python3 tools/admin.py` desde la raíz del repo y abre http://127.0.0.1:8765 (ver `tools/README.md`). Es solo local y no la sirve GitHub Pages.
 
-To change the passphrase: edit `PASSPHRASE` near the top of `docs/app.js`, commit, push. Change it from the default `wardrobe` before publishing.
+## Contraseña de acceso (no es seguridad real)
 
-To lock the dashboard, click **Lock**.
+La página pide una contraseña antes de mostrar los datos. Está implementada solo en `app.js` (`PASSPHRASE`) y una marca en `sessionStorage`. Es **solo un disuasorio para accesos casuales**: los archivos de GitHub Pages son públicos y cualquiera puede leer el código fuente y ver la contraseña. No guardes datos realmente sensibles en el JSON.
 
-## Publish on GitHub Pages (free)
+Para cambiar la contraseña: edita `PASSPHRASE` al principio de `docs/app.js`, haz commit y push. Cámbiala antes de publicar.
 
-1. Push this repo to GitHub (target: `david-cenzual/wardrobe_manager`).
-2. In the repo: **Settings → Pages**.
-3. Set **Source** to **Deploy from a branch**, choose `main` (or your default branch) and folder **`/docs`**. Save.
-4. Open the `https://<username>.github.io/<repo>/` URL shown by GitHub.
+Para bloquear el panel, pulsa **Bloquear**.
 
-If you fork/rename or use a custom domain, nothing in the code needs to change (data is fetched with a relative URL).
+## Publicar en GitHub Pages (gratis)
 
-## Notes
+1. Sube este repositorio a GitHub.
+2. En el repo: **Settings → Pages**.
+3. En **Source** elige **Deploy from a branch**, selecciona `master` (o la rama por defecto) y la carpeta **`/docs`**. Guarda.
+4. Abre la URL `https://<usuario>.github.io/<repo>/` que muestra GitHub.
 
-- Charts use Chart.js from a CDN, so an internet connection is needed for the graphics; counts/table still render without it.
-- Styling uses Google Fonts with system fallbacks.
-- No telemetry, cookies, or analytics.
+## Notas
+
+- Los gráficos usan Chart.js desde CDN, así que hace falta conexión a internet para verlos; los recuentos y la tabla se siguen mostrando.
+- Tipografía: Google Fonts con alternativas del sistema.
+- Sin telemetría, cookies ni analítica.

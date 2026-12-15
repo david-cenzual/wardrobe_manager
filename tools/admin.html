@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wardrobe · Add item</title>
+  <title>Armario · Añadir prenda</title>
   <style>
     :root {
       --bg: #f5f2ec;
@@ -83,93 +83,76 @@
   <div class="wrap">
     <header>
       <div>
-        <p class="eyebrow">Internal tool</p>
-        <h1>Add a piece of clothing</h1>
-        <p class="sub">Writes straight to <code>docs/data/wardrobe.json</code> in this repo.</p>
+        <p class="eyebrow">Herramienta interna</p>
+        <h1>Añadir una prenda</h1>
+        <p class="sub">Escribe directamente en <code>docs/data/wardrobe.json</code> de este repositorio.</p>
       </div>
-      <span class="local-badge">Local only · 127.0.0.1</span>
+      <span class="local-badge">Solo local · 127.0.0.1</span>
     </header>
 
     <div class="grid">
       <section class="card">
         <div class="card-head">
-          <h2>New item</h2>
-          <span class="badge">One at a time</span>
+          <h2>Nueva prenda</h2>
+          <span class="badge">Una a una</span>
         </div>
         <form id="item-form" autocomplete="off">
           <div class="field">
-            <label for="name">Name</label>
-            <input id="name" type="text" placeholder="e.g. Navy crew tee" required maxlength="200" />
+            <label for="name">Nombre</label>
+            <input id="name" type="text" placeholder="p. ej. Camisa blanca de lino" required maxlength="200" />
           </div>
 
           <div class="field">
-            <label for="type">Type</label>
-            <select id="type" required>
-              <option value="formal shirt">Formal shirt (dress shirt)</option>
-              <option value="camisa">Camisa (dress shirt)</option>
-              <option value="camiseta">Camiseta (t-shirt)</option>
-              <option value="pantalon">Pantalón (trousers / jeans)</option>
-              <option value="shorts">Shorts</option>
-              <option value="falda">Falda (skirt)</option>
-              <option value="vestido">Vestido (dress)</option>
-              <option value="sudadera">Sudadera (hoodie)</option>
-              <option value="zapatos">Zapatos (shoes)</option>
-              <option value="chaqueta">Chaqueta / abrigo (outerwear)</option>
-              <option value="accesorio">Accesorio (accessory)</option>
-              <option value="traje">Traje (suit)</option>
-              <option value="__custom__">Otro tipo…</option>
-            </select>
-          </div>
-          <div class="field hidden" id="custom-type-wrap">
-            <label for="custom-type">Nombre del tipo</label>
-            <input id="custom-type" type="text" placeholder="p. ej. polo" maxlength="80" />
+            <label for="type">Tipo</label>
+            <select id="type" required></select>
           </div>
 
           <div class="field">
             <label for="color">Color</label>
             <div class="color-row">
               <select id="color" required>
-                <option value="navy">Navy</option>
-                <option value="black">Black</option>
-                <option value="white">White</option>
-                <option value="grey">Grey</option>
-                <option value="blue">Blue</option>
-                <option value="red">Red</option>
-                <option value="green">Green</option>
-                <option value="yellow">Yellow</option>
-                <option value="orange">Orange</option>
-                <option value="purple">Purple</option>
-                <option value="pink">Pink</option>
-                <option value="brown">Brown</option>
+                <option value="azul marino">Azul marino</option>
+                <option value="negro">Negro</option>
+                <option value="blanco">Blanco</option>
+                <option value="gris">Gris</option>
+                <option value="azul">Azul</option>
+                <option value="rojo">Rojo</option>
+                <option value="verde">Verde</option>
+                <option value="amarillo">Amarillo</option>
+                <option value="naranja">Naranja</option>
+                <option value="morado">Morado</option>
+                <option value="rosa">Rosa</option>
+                <option value="marrón">Marrón</option>
                 <option value="beige">Beige</option>
-                <option value="__custom__">Custom color…</option>
+                <option value="crudo">Crudo</option>
+                <option value="__custom__">Color personalizado…</option>
               </select>
-              <input id="color-picker" type="color" value="#263b6b" title="Pick a color" aria-label="Color picker" />
+              <input id="color-picker" type="color" value="#263b6b" title="Elegir color" aria-label="Selector de color" />
             </div>
-            <div class="color-value"><span class="swatch" id="swatch"></span><span id="color-value">navy · #263b6b</span></div>
+            <div class="color-value"><span class="swatch" id="swatch"></span><span id="color-value">azul marino · #263b6b</span></div>
           </div>
 
           <div class="field">
-            <label for="notes">Notes <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
-            <textarea id="notes" placeholder="e.g. summer, everyday, needs ironing" maxlength="500"></textarea>
+            <label for="notes">Notas <span style="font-weight:400;color:var(--muted)">(opcional)</span></label>
+            <textarea id="notes" placeholder="p. ej. verano, diario, necesita plancha" maxlength="500"></textarea>
           </div>
 
           <div class="actions">
-            <button class="primary" type="submit">Add to wardrobe</button>
-            <button class="secondary" type="reset">Clear form</button>
+            <button class="primary" type="submit">Añadir al armario</button>
+            <button class="secondary" type="reset">Limpiar formulario</button>
           </div>
           <p id="status" class="status info" role="status" aria-live="polite"></p>
         </form>
-        <p class="foot">A custom color is stored as a hex value (e.g. <code>#8a6f4e</code>), which the dashboard understands too.</p>
+        <p class="foot">Los tipos vienen del esquema <code>docs/data/wardrobe.schema.json</code>. No se permiten tipos personalizados ni accesorios. Un color personalizado se guarda como valor hexadecimal (p. ej. <code>#8a6f4e</code>).</p>
       </section>
 
       <section class="card">
         <div class="card-head">
-          <h2>Current wardrobe</h2>
-          <span class="badge" id="count">0 items</span>
+          <h2>Armario actual</h2>
+          <span class="badge" id="count">0 prendas</span>
         </div>
-        <div class="items" id="items"><p class="empty">Loading…</p></div>
-        <p class="foot">After adding items, commit and push <code>docs/data/wardrobe.json</code> to update the public dashboard.</p>
+        <div class="items" id="items"><p class="empty">Cargando…</p></div>
+        <p class="foot">Después de añadir prendas, haz commit y push de <code>docs/data/wardrobe.json</code> para actualizar el panel público.</p>
       </section>
     </div>
   </div>
@@ -180,18 +163,20 @@
 
       // Keep these in sync with the dashboard's PALETTE.
       const NAMED_COLORS = {
-        navy: "#263b6b", black: "#2b2b2b", white: "#f4f2ec", grey: "#9aa0a0",
+        "azul marino": "#263b6b", "negro": "#2b2b2b", "blanco": "#f4f2ec", "gris": "#9aa0a0",
+        "azul": "#4a7fb5", "rojo": "#c8473f", "verde": "#3d7a5b", "amarillo": "#e3bb3b",
+        "naranja": "#d98a62", "morado": "#7e5aa7", "rosa": "#d98fae", "marrón": "#8b5e3c",
+        "beige": "#d8c9a8", "crudo": "#efe6d0",
+        // Legacy English names (for existing data display).
+        navy: "#263b6b", black: "#2b2b2b", white: "#f4f2ec", grey: "#9aa0a0", gray: "#9aa0a0",
         blue: "#4a7fb5", red: "#c8473f", green: "#3d7a5b", yellow: "#e3bb3b",
-        orange: "#d98a62", purple: "#7e5aa7", pink: "#d98fae", brown: "#8b5e3c",
-        beige: "#d8c9a8"
+        orange: "#d98a62", purple: "#7e5aa7", pink: "#d98fae", brown: "#8b5e3c"
       };
 
       const byId = (id) => document.getElementById(id);
       const form = byId("item-form");
       const name = byId("name");
       const type = byId("type");
-      const customTypeWrap = byId("custom-type-wrap");
-      const customType = byId("custom-type");
       const color = byId("color");
       const picker = byId("color-picker");
       const swatch = byId("swatch");
@@ -223,16 +208,9 @@
         colorValue.textContent = `${selectedColor()} · ${picker.value}`;
       }
 
-      function syncCustomType() {
-        const show = type.value === "__custom__";
-        customTypeWrap.classList.toggle("hidden", show);
-        customType.required = show;
-        if (!show) customType.value = "";
-      }
-
       function dotFor(value) {
-        if (/^#[0-9a-f]{6}$/i.test(value)) return value;
-        return NAMED_COLORS[value.toLowerCase()] || "#b8b1a3";
+        if (/^#[0-9a-f]{6}$/i.test(String(value))) return value;
+        return NAMED_COLORS[String(value).toLowerCase()] || "#b8b1a3";
       }
 
       async function api(path, options = {}) {
@@ -242,16 +220,27 @@
         });
         let data = {};
         try { data = await res.json(); } catch (_) {}
-        if (!res.ok || !data.ok) throw new Error(data.error || `Request failed (${res.status})`);
+        if (!res.ok || !data.ok) throw new Error(data.error || `Error en la solicitud (${res.status})`);
         return data;
+      }
+
+      function renderTypes(types) {
+        type.innerHTML = "";
+        for (const t of types) {
+          const opt = document.createElement("option");
+          opt.value = t;
+          opt.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+          type.appendChild(opt);
+        }
       }
 
       async function loadItems() {
         try {
           const data = await api("/api/items");
-          count.textContent = `${data.items.length} items`;
+          if (Array.isArray(data.types) && data.types.length) renderTypes(data.types);
+          count.textContent = `${data.items.length} ${data.items.length === 1 ? "prenda" : "prendas"}`;
           if (!data.items.length) {
-            items.innerHTML = '<p class="empty">No items yet. Add one on the left.</p>';
+            items.innerHTML = '<p class="empty">Todavía no hay prendas. Añade una a la izquierda.</p>';
             return;
           }
           items.innerHTML = data.items.map((item) => `
@@ -262,14 +251,13 @@
                 <div class="item-meta">${escapeHtml(item.type)} · ${escapeHtml(item.color)} · ${escapeHtml(item.id)}</div>
                 ${item.notes ? `<div class="item-notes">${escapeHtml(item.notes)}</div>` : ""}
               </div>
-              <button class="remove" type="button" data-id="${escapeHtml(item.id)}" data-name="${escapeHtml(item.name || item.id)}">Remove</button>
+              <button class="remove" type="button" data-id="${escapeHtml(item.id)}" data-name="${escapeHtml(item.name || item.id)}">Quitar</button>
             </div>`).join("");
         } catch (err) {
           items.innerHTML = `<p class="empty">${escapeHtml(err.message)}</p>`;
         }
       }
 
-      type.addEventListener("change", syncCustomType);
       color.addEventListener("change", syncColor);
       picker.addEventListener("input", () => {
         color.value = "__custom__";
@@ -278,25 +266,23 @@
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const itemType = type.value === "__custom__" ? customType.value.trim() : type.value;
         const payload = {
           name: name.value.trim(),
-          type: itemType,
+          type: type.value,
           color: selectedColor(),
           notes: notes.value.trim()
         };
         if (!payload.name || !payload.type) {
-          setStatus("Name and type are required.", "error");
+          setStatus("El nombre y el tipo son obligatorios.", "error");
           return;
         }
-        setStatus("Adding…", "info");
+        setStatus("Añadiendo…", "info");
         try {
           const data = await api("/api/items", { method: "POST", body: JSON.stringify(payload) });
-          setStatus(`Added ${data.item.name} (${data.item.id}).`, "ok");
+          setStatus(`Añadida: ${data.item.name} (${data.item.id}).`, "ok");
           form.reset();
-          type.value = "camisa";
-          color.value = "navy";
-          syncCustomType();
+          if (type.options.length) type.selectedIndex = 0;
+          color.value = "azul marino";
           syncColor();
           await loadItems();
         } catch (err) {
@@ -307,22 +293,20 @@
       items.addEventListener("click", async (event) => {
         const button = event.target.closest("button.remove");
         if (!button) return;
-        if (!window.confirm(`Remove "${button.dataset.name}" from the wardrobe?`)) return;
+        if (!window.confirm(`¿Quitar "${button.dataset.name}" del armario?`)) return;
         try {
           await api("/api/items/delete", {
             method: "POST",
             body: JSON.stringify({ id: button.dataset.id })
           });
-          setStatus("Item removed.", "ok");
+          setStatus("Prenda eliminada.", "ok");
           await loadItems();
         } catch (err) {
           setStatus(err.message, "error");
         }
       });
 
-      type.value = "camisa";
-      color.value = "navy";
-      syncCustomType();
+      color.value = "azul marino";
       syncColor();
       loadItems();
     })();

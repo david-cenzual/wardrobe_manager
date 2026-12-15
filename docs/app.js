@@ -7,10 +7,16 @@
 
   const SESSION_KEY = "wardrobe.unlocked";
   const PALETTE = {
+    // Español (España)
+    negro: "#2b2b2b", blanco: "#f4f2ec", gris: "#9aa0a0",
+    azul: "#4a7fb5", "azul marino": "#263b6b", rojo: "#c8473f", verde: "#3d7a5b",
+    amarillo: "#e3bb3b", naranja: "#d98a62", morado: "#7e5aa7", rosa: "#d98fae",
+    marrón: "#8b5e3c", beige: "#d8c9a8", crudo: "#efe6d0", crema: "#efe6d0",
+    // Legacy English names
     black: "#2b2b2b", white: "#f4f2ec", grey: "#9aa0a0", gray: "#9aa0a0",
     blue: "#4a7fb5", navy: "#263b6b", red: "#c8473f", green: "#3d7a5b",
     yellow: "#e3bb3b", orange: "#d98a62", purple: "#7e5aa7", pink: "#d98fae",
-    brown: "#8b5e3c", beige: "#d8c9a8", other: "#b8b1a3",
+    brown: "#8b5e3c", other: "#b8b1a3",
   };
 
   const el = (id) => document.getElementById(id);
@@ -35,35 +41,39 @@
   function countBy(items, field) {
     const counts = new Map();
     for (const item of items) {
-      const value = String(item[field] || "Unspecified");
+      const value = String(item[field] || "Sin especificar");
       counts.set(value, (counts.get(value) || 0) + 1);
     }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"));
   }
 
   function render(items, updatedAt) {
     const typeCounts = countBy(items, "type");
     const colorCounts = countBy(items, "color");
 
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
     el("stat-total").textContent = items.length;
     el("stat-types").textContent = typeCounts.length;
     el("stat-colors").textContent = colorCounts.length;
     el("stat-top").textContent = typeCounts.length ? typeCounts[0][0] : "—";
-    el("stat-top-note").textContent = typeCounts.length ? `top type · ${typeCounts[0][1]} items` : "top type";
-    el("badge-type").textContent = `${typeCounts.length} types`;
-    el("badge-color").textContent = `${colorCounts.length} colors`;
-    el("badge-items").textContent = `${items.length} items`;
-    el("updated").textContent = updatedAt ? `updated ${updatedAt}` : "data loaded";
+    el("stat-top-note").textContent = typeCounts.length
+      ? `tipo principal · ${plural(typeCounts[0][1], "prenda", "prendas")}`
+      : "tipo principal";
+    el("badge-type").textContent = plural(typeCounts.length, "tipo", "tipos");
+    el("badge-color").textContent = plural(colorCounts.length, "color", "colores");
+    el("badge-items").textContent = plural(items.length, "prenda", "prendas");
+    el("updated").textContent = updatedAt ? `actualizado ${updatedAt}` : "datos cargados";
 
     const tbody = el("items-body");
     if (!items.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty">No items yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">Todavía no hay prendas.</td></tr>';
     } else {
       tbody.innerHTML = items.map((item) => `
         <tr>
           <td>${escapeHtml(item.name || item.id || "—")}</td>
-          <td><span class="tag">${escapeHtml(item.type || "Unspecified")}</span></td>
-          <td><span class="color-chip"><span class="color-dot" style="background:${colorFor(item.color)}"></span>${escapeHtml(item.color || "Unspecified")}</span></td>
+          <td><span class="tag">${escapeHtml(item.type || "Sin especificar")}</span></td>
+          <td><span class="color-chip"><span class="color-dot" style="background:${colorFor(item.color)}"></span>${escapeHtml(item.color || "Sin especificar")}</span></td>
           <td>${escapeHtml(item.notes || "")}</td>
         </tr>`).join("");
     }
@@ -81,7 +91,7 @@
       data: {
         labels: typeCounts.map(([name]) => name),
         datasets: [{
-          label: "Items",
+          label: "Prendas",
           data: typeCounts.map(([, count]) => count),
           backgroundColor: "#3d7a5b",
           hoverBackgroundColor: "#1f4d3c",
@@ -104,7 +114,7 @@
       data: {
         labels: colorCounts.map(([name]) => name),
         datasets: [{
-          label: "Items",
+          label: "Prendas",
           data: colorCounts.map(([, count]) => count),
           backgroundColor: colorCounts.map(([name]) => colorFor(name)),
           borderColor: "#fffdf9",
@@ -124,10 +134,10 @@
 
   async function loadData() {
     const res = await fetch("./data/wardrobe.json", { cache: "no-store" });
-    if (!res.ok) throw new Error(`Could not load wardrobe.json (${res.status})`);
+    if (!res.ok) throw new Error(`No se pudo cargar wardrobe.json (${res.status})`);
     const data = await res.json();
     const items = Array.isArray(data) ? data : data.items;
-    if (!Array.isArray(items)) throw new Error("wardrobe.json must be an array or an object with an items array");
+    if (!Array.isArray(items)) throw new Error("wardrobe.json debe ser una lista o un objeto con una lista 'items'");
     const updatedAt = data && data.updatedAt ? String(data.updatedAt) : "";
     render(items, updatedAt);
   }
@@ -158,7 +168,7 @@
       try { sessionStorage.setItem(SESSION_KEY, "1"); } catch (_) {}
       showApp();
     } else {
-      el("gate-error").textContent = "That passphrase didn't match. Try again.";
+      el("gate-error").textContent = "La contraseña no es correcta. Inténtalo de nuevo.";
       el("passphrase").select();
     }
   });

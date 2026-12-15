@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wardrobe dashboard</title>
-  <meta name="description" content="A simple personal wardrobe dashboard (counts and charts) powered by a JSON file." />
+  <title>Armario</title>
+  <meta name="description" content="Un panel personal sencillo para ver tu armario (recuentos y gráficos) a partir de un archivo JSON." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
@@ -16,22 +16,22 @@
   <div class="bg-shape bg-shape-a" aria-hidden="true"></div>
   <div class="bg-shape bg-shape-b" aria-hidden="true"></div>
 
-  <!-- PASS GATE: client-side only. This is NOT real security on public GitHub Pages.
-       It blocks casual access. To change the passphrase, edit PASSPHRASE in app.js. -->
+  <!-- PASS GATE: solo en cliente. Esto NO es seguridad real en GitHub Pages público.
+       Bloquea accesos casuales. Para cambiar la contraseña, edita PASSPHRASE en app.js. -->
   <div id="gate" class="gate">
     <div class="gate-card">
-      <p class="eyebrow">Private wardrobe</p>
-      <h1 class="gate-title">Wardrobe<br><span class="accent">dashboard</span></h1>
-      <p class="gate-lead">A personal snapshot of what you own. Enter the passphrase to view it.</p>
+      <p class="eyebrow">Armario privado</p>
+      <h1 class="gate-title">Tu<br><span class="accent">armario</span></h1>
+      <p class="gate-lead">Un vistazo personal a lo que tienes. Introduce la contraseña para verlo.</p>
       <form id="gate-form" class="gate-form">
-        <label class="field-label" for="passphrase">Passphrase</label>
+        <label class="field-label" for="passphrase">Contraseña</label>
         <div class="gate-row">
-          <input id="passphrase" class="input" type="password" autocomplete="current-password" placeholder="Enter passphrase" required />
-          <button class="btn" type="submit">Unlock</button>
+          <input id="passphrase" class="input" type="password" autocomplete="current-password" placeholder="Introduce la contraseña" required />
+          <button class="btn" type="submit">Entrar</button>
         </div>
         <p id="gate-error" class="gate-error" role="status" aria-live="polite"></p>
       </form>
-      <p class="gate-note">Client-side gate only (public static site). It deters casual access, not a determined person.</p>
+      <p class="gate-note">Control solo en el navegador (sitio estático público). Evita accesos casuales, no a alguien decidido.</p>
     </div>
   </div>
 
@@ -45,43 +45,43 @@
           </svg>
         </div>
         <div>
-          <p class="brand-name">Wardrobe</p>
-          <p class="brand-sub">personal inventory</p>
+          <p class="brand-name">Armario</p>
+          <p class="brand-sub">inventario personal</p>
         </div>
       </div>
       <div class="topbar-actions">
-        <span id="updated" class="meta-pill">loading…</span>
-        <button id="lock-btn" class="btn btn-ghost" type="button" title="Lock the dashboard">Lock</button>
+        <span id="updated" class="meta-pill">cargando…</span>
+        <button id="lock-btn" class="btn btn-ghost" type="button" title="Bloquear el panel">Bloquear</button>
       </div>
     </header>
 
     <main class="main">
       <section class="hero">
-        <p class="eyebrow">Your closet, at a glance</p>
-        <h2 class="hero-title">The state of your <span class="accent">wardrobe</span></h2>
-        <p class="hero-lead">Counts and colors derived from <code>data/wardrobe.json</code>. Edit the file, push, and this page updates.</p>
+        <p class="eyebrow">Tu armario, de un vistazo</p>
+        <h2 class="hero-title">El estado de tu <span class="accent">armario</span></h2>
+        <p class="hero-lead">Recuentos y colores calculados a partir de <code>data/wardrobe.json</code>. Edita el archivo, haz push y esta página se actualiza.</p>
       </section>
 
-      <section class="stats" aria-label="Summary">
+      <section class="stats" aria-label="Resumen">
         <article class="stat-card">
-          <p class="stat-label">Total items</p>
+          <p class="stat-label">Total de prendas</p>
           <p class="stat-value" id="stat-total">0</p>
-          <p class="stat-note">pieces in your wardrobe</p>
+          <p class="stat-note">prendas en tu armario</p>
         </article>
         <article class="stat-card">
-          <p class="stat-label">Types</p>
+          <p class="stat-label">Tipos</p>
           <p class="stat-value" id="stat-types">0</p>
-          <p class="stat-note">different categories</p>
+          <p class="stat-note">categorías diferentes</p>
         </article>
         <article class="stat-card">
-          <p class="stat-label">Colors</p>
+          <p class="stat-label">Colores</p>
           <p class="stat-value" id="stat-colors">0</p>
-          <p class="stat-note">in the palette</p>
+          <p class="stat-note">en la paleta</p>
         </article>
         <article class="stat-card stat-card-accent">
-          <p class="stat-label">Most common</p>
+          <p class="stat-label">Más frecuente</p>
           <p class="stat-value stat-value-text" id="stat-top">—</p>
-          <p class="stat-note" id="stat-top-note">top type</p>
+          <p class="stat-note" id="stat-top-note">tipo principal</p>
         </article>
       </section>
 
@@ -89,25 +89,25 @@
         <article class="panel">
           <div class="panel-head">
             <div>
-              <p class="panel-kicker">By category</p>
-              <h3 class="panel-title">Items per type</h3>
+              <p class="panel-kicker">Por categoría</p>
+              <h3 class="panel-title">Prendas por tipo</h3>
             </div>
-            <span class="panel-badge" id="badge-type">0 types</span>
+            <span class="panel-badge" id="badge-type">0 tipos</span>
           </div>
           <div class="chart-wrap">
-            <canvas id="chart-type" aria-label="Bar chart of items by type" role="img"></canvas>
+            <canvas id="chart-type" aria-label="Gráfico de barras de prendas por tipo" role="img"></canvas>
           </div>
         </article>
         <article class="panel">
           <div class="panel-head">
             <div>
-              <p class="panel-kicker">By palette</p>
-              <h3 class="panel-title">Items per color</h3>
+              <p class="panel-kicker">Por color</p>
+              <h3 class="panel-title">Prendas por color</h3>
             </div>
-            <span class="panel-badge" id="badge-color">0 colors</span>
+            <span class="panel-badge" id="badge-color">0 colores</span>
           </div>
           <div class="chart-wrap chart-wrap-donut">
-            <canvas id="chart-color" aria-label="Donut chart of items by color" role="img"></canvas>
+            <canvas id="chart-color" aria-label="Gráfico circular de prendas por color" role="img"></canvas>
           </div>
         </article>
       </section>
@@ -115,23 +115,23 @@
       <section class="panel panel-table">
         <div class="panel-head">
           <div>
-            <p class="panel-kicker">The breakdown</p>
-            <h3 class="panel-title">All items</h3>
+            <p class="panel-kicker">El detalle</p>
+            <h3 class="panel-title">Todas las prendas</h3>
           </div>
-          <span class="panel-badge" id="badge-items">0 items</span>
+          <span class="panel-badge" id="badge-items">0 prendas</span>
         </div>
         <div class="table-wrap">
           <table class="table">
             <thead>
               <tr>
-                <th>Item</th>
-                <th>Type</th>
+                <th>Prenda</th>
+                <th>Tipo</th>
                 <th>Color</th>
-                <th>Notes</th>
+                <th>Notas</th>
               </tr>
             </thead>
             <tbody id="items-body">
-              <tr><td colspan="4" class="empty">No items yet.</td></tr>
+              <tr><td colspan="4" class="empty">Todavía no hay prendas.</td></tr>
             </tbody>
           </table>
         </div>
@@ -139,7 +139,7 @@
     </main>
 
     <footer class="footer">
-      <p>Data source: <code>docs/data/wardrobe.json</code> · Hosted on GitHub Pages · No tracking, no backend.</p>
+      <p>Origen de datos: <code>docs/data/wardrobe.json</code> · Alojado en GitHub Pages · Sin seguimiento ni backend.</p>
     </footer>
   </div>
 </body>
