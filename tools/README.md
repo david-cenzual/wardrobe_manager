@@ -24,9 +24,9 @@ No dependencies beyond Python 3. The server binds to `127.0.0.1` only, so it is 
 
 ## Categories
 
-The type dropdown is Spanish-first. `camisa` (dress shirt) and `camiseta` (t-shirt) are **separate types**, so they get separate counts and chart slices. Built-in options: `camisa`, `camiseta`, `pantalon`, `shorts`, `falda`, `vestido`, `sudadera`, `zapatos`, `chaqueta`, `accesorio`, `traje`, plus “Otro tipo…” for anything else. Pick one spelling and stick to it — `camisa` and `Camisa` count as different categories.
+Dress shirts and t-shirts are **separate types**, so they get separate counts and chart slices. Use `formal shirt` (English) or `camisa` (Spanish) for dress shirts, and `camiseta` for t-shirts. Built-in options: `formal shirt`, `camisa`, `camiseta`, `pantalon`, `shorts`, `falda`, `vestido`, `sudadera`, `zapatos`, `chaqueta`, `accesorio`, `traje`, plus “Otro tipo…” for anything else. Pick one spelling and stick to it — `formal shirt`, `camisa`, and `Formal shirt` count as different categories.
 
-IDs use a short prefix per type: `cm-001` for a camisa, `ct-001` for a camiseta, `pa-001` for pantalones, etc. Older English types (`shirt`, `pants`, …) are still accepted.
+IDs use a short prefix per type: `fs-001` for a formal shirt, `cm-001` for a camisa, `ct-001` for a camiseta, `pa-001` for pantalones, etc. Older English types (`shirt`, `pants`, …) are still accepted.
 
 ## Optional environment variables
 

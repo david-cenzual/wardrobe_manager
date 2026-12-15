@@ -17,6 +17,8 @@ Example item:
 
 The file can be either an array of items or `{ "updatedAt": "YYYY-MM-DD", "items": [...] }`. Colors can be a named color (`navy`, `beige`, …) or a hex value (`#8a6f4e`).
 
+Counts group by the exact `type` string, so pick one spelling per category. Dress shirts and t-shirts are separate types: use `formal shirt` (or `camisa`) for dress shirts and `camiseta` for t-shirts. Other built-in types are `pantalon`, `shorts`, `falda`, `vestido`, `sudadera`, `zapatos`, `chaqueta`, `accesorio`, and `traje`; any other string is allowed too. IDs are generated per type with a short prefix (`fs-001`, `cm-001`, `ct-001`, …).
+
 For a local form that adds/removes items without hand-editing JSON, run `python3 tools/admin.py` from the repo root and open http://127.0.0.1:8765 (see `tools/README.md`). It is local-only and not served by GitHub Pages.
 
 ## Passphrase gate (not real security)

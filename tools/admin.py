@@ -36,7 +36,9 @@ PORT = int(os.environ.get("PORT", "8765"))
 
 # Short, readable id prefixes for the built-in types.
 PREFIXES = {
-    # Spanish-first categories (camisa and camiseta get distinct prefixes).
+    # Dress shirts vs t-shirts get distinct prefixes.
+    "formal shirt": "fs",
+    "formal-shirt": "fs",
     "camisa": "cm",
     "camiseta": "ct",
     "pantalon": "pa",
