@@ -7,6 +7,7 @@ Panel estático y sin coste para un armario personal. Lee un archivo JSON y mues
 - `index.html`, `styles.css`, `app.js` — toda la aplicación (HTML/CSS/JS plano).
 - `data/wardrobe.json` — tu inventario. Cada prenda tiene `id`, `name`, `type`, `color` y `notes` opcional.
 - `data/wardrobe.schema.json` — JSON Schema que define el modelo de datos y la lista de tipos de prenda permitidos.
+- `data/target.json` — objetivos de cobertura del armario (categorías básicas, tipos que agrupa cada una y cantidad objetivo). Se edita en el repositorio y se publica con commit y push; el panel compara el inventario con estos objetivos.
 - Los recuentos y gráficos se calculan a partir de las prendas; no hay contadores que mantener.
 - Para actualizar: edita `data/wardrobe.json`, haz commit y push. GitHub Pages sirve el archivo nuevo y el panel lo refleja al recargar (la carga de datos no usa caché).
 

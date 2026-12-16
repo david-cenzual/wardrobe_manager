@@ -40,7 +40,7 @@ This note reviews the current `wardrobe_manager` SPA and proposes concrete impro
 - [x] Implemented
 - **What:** A small "Cobertura del armario" panel that checks for basic category coverage (e.g., has at least one camiseta básica, camisa, pantalón vaquero, chaqueta/abrigo, calzado placeholder when modeled) and flags over/under-represented categories by comparing counts to user-set targets.
 - **Why it helps:** Supports intentional buying decisions (fill gaps, not duplicates). EMF frames underutilization and overproduction as system problems; a personal gap view nudges buying toward utility. *Inference:* the specific checklist is a heuristic, not an EMF prescription.
-- **Data/model changes:** Optional `targets` config file (e.g., `docs/data/targets.json`) or localStorage-stored targets; no change to item schema for MVP.
+- **Data/model changes:** Committed `docs/data/target.json` config file edited only via repo changes (no web editing, no localStorage); no change to item schema for MVP.
 - **Complexity:** Small-Medium (small for fixed heuristics; medium if editable targets/import-export).
 - **Sources:** Ellen MacArthur Foundation, *A New Textiles Economy* (2017). GitHub Pages static constraint: GitHub Docs. localStorage persistence: MDN.
 
@@ -184,7 +184,7 @@ This note reviews the current `wardrobe_manager` SPA and proposes concrete impro
 
 ### Phase 2 — Schema-light decision support (Small-Medium)
 1. **C1 Add missing `type` enum values** (especially shoes/accessories if desired) and group types in UI/admin.
-2. **A2 Gap checklist** with editable targets stored in localStorage.
+2. **A2 Gap checklist** with targets stored in committed `docs/data/target.json`.
 3. **D1 Favorites/wishlist (local overlay)** with export/import.
 
 ### Phase 3 — Lifecycle/value features (Medium)

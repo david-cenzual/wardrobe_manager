@@ -143,10 +143,14 @@
     return `item-${safe || index}`;
   }
 
+  const TARGET_LOAD_ERROR = "No se pudo cargar target.json.";
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
   function normalizeTargetCategories(data) {
     if (!data || typeof data !== "object" || !Array.isArray(data.categories)) return null;
+    const rawCategories = data.categories;
     const categories = [];
-    for (const entry of data.categories) {
+    for (const entry of rawCategories) {
       if (!entry || typeof entry !== "object") continue;
       const id = typeof entry.id === "string" ? entry.id.trim() : "";
       const label = typeof entry.label === "string" ? entry.label.trim() : "";
@@ -158,6 +162,7 @@
       if (types.some((t) => !t)) continue;
       categories.push({ id, label, types, target });
     }
+    if (rawCategories.length > 0 && categories.length === 0) return null;
     return categories;
   }
 
@@ -181,15 +186,21 @@
     });
   }
 
-  function renderGapPanel(items, targetsState, plural) {
+  function renderGapPanel(items, targetsState) {
     const summary = el("gap-summary");
     const list = el("gap-list");
     const badge = el("badge-gap");
     summary.classList.remove("gap-error");
 
     if (!targetsState || !targetsState.categories) {
+      if (targetsState && targetsState.loading) {
+        badge.textContent = "cargando";
+        summary.textContent = "Cargando objetivos…";
+        list.innerHTML = "";
+        return;
+      }
       badge.textContent = "sin datos";
-      summary.textContent = (targetsState && targetsState.error) || "No se pudo cargar target.json.";
+      summary.textContent = (targetsState && targetsState.error) || TARGET_LOAD_ERROR;
       summary.classList.add("gap-error");
       list.innerHTML = "";
       return;
@@ -228,8 +239,6 @@
   function render(items, updatedAt, targetsState) {
     const typeCounts = countBy(items, "type");
     const colorComposition = buildColorComposition(items);
-
-    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
     el("stat-total").textContent = items.length;
     el("stat-types").textContent = typeCounts.length;
@@ -340,7 +349,7 @@
       <p class="color-summary-line">Neutros: ${colorComposition.families.neutros} · Cálidos: ${colorComposition.families.calidos} · Fríos: ${colorComposition.families.frios} · Otros: ${colorComposition.families.otros}</p>
     ` : "";
 
-    renderGapPanel(items, targetsState, plural);
+    renderGapPanel(items, targetsState);
 
     if (typeof Chart === "undefined") {
       console.warn("Chart.js failed to load; charts skipped.");
@@ -404,7 +413,7 @@
     try {
       res = await fetch("./data/target.json", { cache: "no-store" });
     } catch (_) {
-      return { categories: null, error: "No se pudo cargar target.json." };
+      return { categories: null, error: TARGET_LOAD_ERROR };
     }
     if (!res.ok) {
       return { categories: null, error: `No se pudo cargar target.json (${res.status}).` };
@@ -423,14 +432,16 @@
   }
 
   async function loadData() {
+    const targetsPromise = loadTargets();
     const res = await fetch("./data/wardrobe.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`No se pudo cargar wardrobe.json (${res.status})`);
     const data = await res.json();
     const items = Array.isArray(data) ? data : data.items;
     if (!Array.isArray(items)) throw new Error("wardrobe.json debe ser una lista o un objeto con una lista 'items'");
     const updatedAt = data && data.updatedAt ? String(data.updatedAt) : "";
-    const targetsState = await loadTargets();
-    render(items, updatedAt, targetsState);
+    render(items, updatedAt, { categories: null, loading: true, error: "" });
+    const targetsState = await targetsPromise;
+    renderGapPanel(items, targetsState);
   }
 
   function showApp() {
