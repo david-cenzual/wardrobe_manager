@@ -27,6 +27,8 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[c]));
 
+  const displayValue = (value) => String(value || "Sin especificar");
+
   const normalizeText = (s) => String(s || "")
     .toLowerCase()
     .normalize("NFD")
@@ -53,14 +55,14 @@
   function countBy(items, field) {
     const counts = new Map();
     for (const item of items) {
-      const value = String(item[field] || "Sin especificar");
+      const value = displayValue(item[field]);
       counts.set(value, (counts.get(value) || 0) + 1);
     }
     return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"));
   }
 
   function uniqueValues(items, field) {
-    return [...new Set(items.map((item) => String(item[field] || "Sin especificar")))]
+    return [...new Set(items.map((item) => displayValue(item[field])))]
       .sort((a, b) => a.localeCompare(b, "es"));
   }
 
@@ -72,8 +74,8 @@
     const matches = [];
 
     for (const item of items) {
-      const itemType = String(item.type || "Sin especificar");
-      const itemColor = String(item.color || "Sin especificar");
+      const itemType = displayValue(item.type);
+      const itemColor = displayValue(item.color);
       const haystack = normalizeText(`${item.name || ""} ${item.notes || ""}`);
       const textMatch = qTokens.length > 0 && qTokens.every((t) => haystack.includes(t));
       const typeMatch = !!type && itemType === type;
@@ -89,10 +91,10 @@
       // Fuerte: text token match, or both type and color were selected and both match.
       // Similar: a single selected dimension matched (type-only or color-only) with no text match.
       const strength = (textMatch || (allSelectedMatch && selectedCount === 2)) ? "fuerte" : "similar";
-      matches.push({ item, strength, textMatch, typeMatch, colorMatch });
+      matches.push({ item, strength });
     }
 
-    return { matches, active, total: items.length };
+    return { matches, active };
   }
 
   function strengthLabel(strength) {
@@ -147,16 +149,16 @@
       const criteria = { q: checkQ.value, type: checkType.value, color: checkColor.value };
       const { matches, active } = filterWardrobeItems(items, criteria);
 
-      if (!items.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="empty">Todavía no hay prendas.</td></tr>';
-      } else if (!matches.length) {
+      if (active && !matches.length) {
         tbody.innerHTML = '<tr><td colspan="4" class="empty">Sin resultados.</td></tr>';
+      } else if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">Todavía no hay prendas.</td></tr>';
       } else {
         tbody.innerHTML = matches.map(({ item }, index) => `
           <tr id="${escapeHtml(rowIdFor(item, index))}" data-item-id="${escapeHtml(String(item.id || ""))}">
             <td>${escapeHtml(item.name || item.id || "—")}</td>
-            <td><span class="tag">${escapeHtml(item.type || "Sin especificar")}</span></td>
-            <td><span class="color-chip"><span class="color-dot" style="background:${colorFor(item.color)}"></span>${escapeHtml(item.color || "Sin especificar")}</span></td>
+            <td><span class="tag">${escapeHtml(displayValue(item.type))}</span></td>
+            <td><span class="color-chip"><span class="color-dot" style="background:${colorFor(item.color)}"></span>${escapeHtml(displayValue(item.color))}</span></td>
             <td>${escapeHtml(item.notes || "")}</td>
           </tr>`).join("");
       }
@@ -170,7 +172,7 @@
       }
 
       checkSummary.textContent = matches.length
-        ? `Ya tienes ${matches.length} ${matches.length === 1 ? "prenda que coincide" : "prendas que coinciden"}.`
+        ? `Ya tienes ${matches.length} prendas que coinciden.`
         : "No tienes prendas que coincidan.";
 
       checkResults.innerHTML = matches.slice(0, 5).map(({ item, strength }, index) => {
@@ -179,7 +181,7 @@
           <li>
             <button type="button" class="check-result" data-target="${escapeHtml(id)}">
               <span class="check-result-name">${escapeHtml(item.name || item.id || "—")}</span>
-              <span class="check-result-meta">${escapeHtml(item.type || "Sin especificar")} · ${escapeHtml(item.color || "Sin especificar")}</span>
+              <span class="check-result-meta">${escapeHtml(displayValue(item.type))} · ${escapeHtml(displayValue(item.color))}</span>
               <span class="strength strength-${strength}">${escapeHtml(strengthLabel(strength))}</span>
             </button>
           </li>`;
@@ -196,16 +198,20 @@
       renderTableAndCheck();
       checkQ.focus();
     });
+    let highlightTimer = null;
     checkResults.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-target]");
       if (!btn) return;
       const row = document.getElementById(btn.getAttribute("data-target"));
       if (!row) return;
       row.scrollIntoView({ behavior: "smooth", block: "center" });
-      row.classList.remove("row-highlight");
+      const previous = tbody.querySelector(".row-highlight");
+      if (previous) previous.classList.remove("row-highlight");
+      clearTimeout(highlightTimer);
       // restart animation
       void row.offsetWidth;
       row.classList.add("row-highlight");
+      highlightTimer = setTimeout(() => row.classList.remove("row-highlight"), 1600);
     });
 
     renderTableAndCheck();
@@ -306,9 +312,6 @@
   });
 
   el("lock-btn").addEventListener("click", lock);
-
-  // Test hook (no UI impact).
-  window.__wardrobe = { filterWardrobeItems, normalizeText, tokensOf };
 
   let unlocked = false;
   try { unlocked = sessionStorage.getItem(SESSION_KEY) === "1"; } catch (_) {}

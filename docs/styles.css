@@ -127,7 +127,6 @@ code { background: #eee9dd; padding: 1px 6px; border-radius: 6px; font-size: 0.9
 .strength { margin-left: auto; display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
 .strength-fuerte { background: #e7f1e8; color: var(--forest); }
 .strength-similar { background: #f2ead8; color: #7a5a2a; }
-.row-highlight td { background: #f4f8e8; }
 .row-highlight { animation: rowflash 1.6s ease; }
 @keyframes rowflash { 0% { background: #eef6d6; } 100% { background: transparent; } }
 
