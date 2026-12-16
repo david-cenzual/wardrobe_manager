@@ -90,7 +90,10 @@
       const allSelectedMatch = selectedCount > 0 && selectedMatchCount === selectedCount;
       // Fuerte: text token match, or both type and color were selected and both match.
       // Similar: a single selected dimension matched (type-only or color-only) with no text match.
-      const strength = (textMatch || (allSelectedMatch && selectedCount === 2)) ? "fuerte" : "similar";
+      // No strength when idle: the table simply shows every item.
+      const strength = active
+        ? ((textMatch || (allSelectedMatch && selectedCount === 2)) ? "fuerte" : "similar")
+        : null;
       matches.push({ item, strength });
     }
 
@@ -155,7 +158,7 @@
         tbody.innerHTML = '<tr><td colspan="4" class="empty">Todavía no hay prendas.</td></tr>';
       } else {
         tbody.innerHTML = matches.map(({ item }, index) => `
-          <tr id="${escapeHtml(rowIdFor(item, index))}" data-item-id="${escapeHtml(String(item.id || ""))}">
+          <tr id="${escapeHtml(rowIdFor(item, index))}">
             <td>${escapeHtml(item.name || item.id || "—")}</td>
             <td><span class="tag">${escapeHtml(displayValue(item.type))}</span></td>
             <td><span class="color-chip"><span class="color-dot" style="background:${colorFor(item.color)}"></span>${escapeHtml(displayValue(item.color))}</span></td>
