@@ -147,19 +147,19 @@
 
   function render(items, updatedAt) {
     const typeCounts = countBy(items, "type");
-    const colorCounts = countBy(items, "color");
+    const colorComposition = buildColorComposition(items);
 
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
     el("stat-total").textContent = items.length;
     el("stat-types").textContent = typeCounts.length;
-    el("stat-colors").textContent = colorCounts.length;
+    el("stat-colors").textContent = colorComposition.entries.length;
     el("stat-top").textContent = typeCounts.length ? typeCounts[0][0] : "—";
     el("stat-top-note").textContent = typeCounts.length
       ? `tipo principal · ${plural(typeCounts[0][1], "prenda", "prendas")}`
       : "tipo principal";
     el("badge-type").textContent = plural(typeCounts.length, "tipo", "tipos");
-    el("badge-color").textContent = plural(colorCounts.length, "color", "colores");
+    el("badge-color").textContent = plural(colorComposition.entries.length, "color", "colores");
     el("badge-items").textContent = plural(items.length, "prenda", "prendas");
     el("updated").textContent = updatedAt ? `actualizado ${updatedAt}` : "datos cargados";
 
@@ -254,7 +254,6 @@
 
     renderTableAndCheck();
 
-    const colorComposition = buildColorComposition(items);
     const colorSummary = el("color-summary");
     colorSummary.innerHTML = colorComposition.total ? `
       <p class="color-summary-line">Principales: ${escapeHtml(colorComposition.principales.join(", "))}</p>
