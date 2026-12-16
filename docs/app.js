@@ -143,7 +143,89 @@
     return `item-${safe || index}`;
   }
 
-  function render(items, updatedAt) {
+  function normalizeTargetCategories(data) {
+    if (!data || typeof data !== "object" || !Array.isArray(data.categories)) return null;
+    const categories = [];
+    for (const entry of data.categories) {
+      if (!entry || typeof entry !== "object") continue;
+      const id = typeof entry.id === "string" ? entry.id.trim() : "";
+      const label = typeof entry.label === "string" ? entry.label.trim() : "";
+      const target = entry.target;
+      if (!id || !label) continue;
+      if (!Number.isInteger(target) || target < 0) continue;
+      if (!Array.isArray(entry.types) || !entry.types.length) continue;
+      const types = entry.types.map((t) => (typeof t === "string" ? t.trim() : ""));
+      if (types.some((t) => !t)) continue;
+      categories.push({ id, label, types, target });
+    }
+    return categories;
+  }
+
+  function buildGapAnalysis(items, categories) {
+    const typeCounts = new Map();
+    for (const item of items) {
+      const type = item && typeof item.type === "string" ? item.type.trim() : "";
+      if (!type) continue;
+      typeCounts.set(type, (typeCounts.get(type) || 0) + 1);
+    }
+    return categories.map((category) => {
+      let count = 0;
+      for (const type of new Set(category.types)) count += typeCounts.get(type) || 0;
+      const diff = count - category.target;
+      return {
+        ...category,
+        count,
+        status: diff < 0 ? "falta" : diff > 0 ? "sobra" : "cubierto",
+        difference: Math.abs(diff),
+      };
+    });
+  }
+
+  function renderGapPanel(items, targetsState, plural) {
+    const summary = el("gap-summary");
+    const list = el("gap-list");
+    const badge = el("badge-gap");
+    summary.classList.remove("gap-error");
+
+    if (!targetsState || !targetsState.categories) {
+      badge.textContent = "sin datos";
+      summary.textContent = (targetsState && targetsState.error) || "No se pudo cargar target.json.";
+      summary.classList.add("gap-error");
+      list.innerHTML = "";
+      return;
+    }
+
+    const analysis = buildGapAnalysis(items, targetsState.categories);
+    const gaps = analysis.filter((c) => c.status === "falta");
+    const excess = analysis.filter((c) => c.status === "sobra");
+    badge.textContent = plural(gaps.length, "hueco", "huecos");
+
+    const parts = [];
+    if (!analysis.length) {
+      parts.push("No hay categorías definidas en target.json.");
+    } else {
+      if (gaps.length) parts.push(`Prioriza comprar: ${gaps.map((c) => c.label).join(", ")}.`);
+      if (excess.length) parts.push(`Exceso: ${excess.map((c) => c.label).join(", ")}.`);
+      if (!parts.length) parts.push("Cobertura básica completa.");
+    }
+    summary.textContent = parts.join(" ");
+
+    const statusLabels = {
+      falta: (c) => `Falta ${c.difference}`,
+      cubierto: () => "Cubierto",
+      sobra: (c) => `Sobra ${c.difference}`,
+    };
+    list.innerHTML = analysis.map((c) => `
+      <li class="gap-item">
+        <div class="gap-item-main">
+          <span class="gap-item-label">${escapeHtml(c.label)}</span>
+          <span class="gap-item-count">${c.count} / ${c.target}</span>
+        </div>
+        <span class="gap-status gap-status-${c.status}">${escapeHtml(statusLabels[c.status](c))}</span>
+      </li>`).join("");
+  }
+
+  function render(items, updatedAt, targetsState) {
     const typeCounts = countBy(items, "type");
     const colorComposition = buildColorComposition(items);
 
@@ -258,6 +340,8 @@
       <p class="color-summary-line">Neutros: ${colorComposition.families.neutros} · Cálidos: ${colorComposition.families.calidos} · Fríos: ${colorComposition.families.frios} · Otros: ${colorComposition.families.otros}</p>
     ` : "";
 
+    renderGapPanel(items, targetsState, plural);
+
     if (typeof Chart === "undefined") {
       console.warn("Chart.js failed to load; charts skipped.");
       return;
@@ -315,6 +399,29 @@
     });
   }
 
+  async function loadTargets() {
+    let res;
+    try {
+      res = await fetch("./data/target.json", { cache: "no-store" });
+    } catch (_) {
+      return { categories: null, error: "No se pudo cargar target.json." };
+    }
+    if (!res.ok) {
+      return { categories: null, error: `No se pudo cargar target.json (${res.status}).` };
+    }
+    let data;
+    try {
+      data = await res.json();
+    } catch (_) {
+      return { categories: null, error: "El formato de target.json no es válido." };
+    }
+    const categories = normalizeTargetCategories(data);
+    if (!categories) {
+      return { categories: null, error: "El formato de target.json no es válido." };
+    }
+    return { categories, error: "" };
+  }
+
   async function loadData() {
     const res = await fetch("./data/wardrobe.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`No se pudo cargar wardrobe.json (${res.status})`);
@@ -322,7 +429,8 @@
     const items = Array.isArray(data) ? data : data.items;
     if (!Array.isArray(items)) throw new Error("wardrobe.json debe ser una lista o un objeto con una lista 'items'");
     const updatedAt = data && data.updatedAt ? String(data.updatedAt) : "";
-    render(items, updatedAt);
+    const targetsState = await loadTargets();
+    render(items, updatedAt, targetsState);
   }
 
   function showApp() {

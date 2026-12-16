@@ -133,6 +133,26 @@ code { background: #eee9dd; padding: 1px 6px; border-radius: 6px; font-size: 0.9
 .row-highlight { animation: rowflash 1.6s ease; }
 @keyframes rowflash { 0% { background: #eef6d6; } 100% { background: transparent; } }
 
+/* Wardrobe gap checklist */
+.panel-gap { margin-bottom: 20px; }
+.gap-lead { color: var(--muted); margin: -4px 0 18px; line-height: 1.55; }
+.gap-summary { margin: 0 0 12px; font-size: 0.92rem; color: var(--ink); font-weight: 500; }
+.gap-summary:empty { display: none; }
+.gap-summary.gap-error { color: #b4492f; }
+.gap-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.gap-list:empty { display: none; }
+.gap-item {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbf9f4;
+}
+.gap-item-main { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gap-item-label { font-weight: 700; }
+.gap-item-count { color: var(--muted); font-size: 0.84rem; }
+.gap-status { margin-left: auto; display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+.gap-status-falta { background: #f2ead8; color: #7a5a2a; }
+.gap-status-cubierto { background: #e7f1e8; color: var(--forest); }
+.gap-status-sobra { background: #f6e4dc; color: #9a4a2c; }
+
 .panel-table { margin-bottom: 8px; }
 .table-wrap { overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }

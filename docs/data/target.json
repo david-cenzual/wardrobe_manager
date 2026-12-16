@@ -1,0 +1,52 @@
+{
+  "updatedAt": "2026-12-16",
+  "categories": [
+    {
+      "id": "camiseta-basica",
+      "label": "Camiseta básica",
+      "types": ["camiseta básica", "camiseta"],
+      "target": 1
+    },
+    {
+      "id": "camisa",
+      "label": "Camisa",
+      "types": [
+        "camisa",
+        "camisa de vestir",
+        "camisa de manga corta",
+        "camisa de manga larga",
+        "camisa de franela",
+        "camisa hawaiana",
+        "camisa vaquera",
+        "sobrecamisa"
+      ],
+      "target": 1
+    },
+    {
+      "id": "pantalon-vaquero",
+      "label": "Pantalón vaquero",
+      "types": ["pantalón vaquero", "vaqueros"],
+      "target": 1
+    },
+    {
+      "id": "chaqueta-abrigo",
+      "label": "Chaqueta o abrigo",
+      "types": [
+        "chaqueta",
+        "chaqueta vaquera",
+        "chaqueta de punto",
+        "cazadora",
+        "abrigo",
+        "anorak",
+        "parka",
+        "plumífero",
+        "trench",
+        "gabardina",
+        "impermeable",
+        "chubasquero",
+        "chaquetón"
+      ],
+      "target": 1
+    }
+  ]
+}
