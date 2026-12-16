@@ -1,8 +1,6 @@
 (() => {
   "use strict";
 
-  // Client-side gate only. Public GitHub Pages cannot keep secrets: this is a
-  // casual-access deterrent, not real security. Change this to your passphrase.
   const PASSPHRASE = "TestWardrobe";
 
   const SESSION_KEY = "wardrobe.unlocked";
@@ -333,7 +331,8 @@
     loadData().catch((err) => {
       const stat = el("stat-total");
       stat.textContent = "!";
-      stat.title = err.message;
+      stat.title = "";
+      el("items-body").innerHTML = '<tr><td colspan="4" class="empty">No se han podido cargar los datos.</td></tr>';
       console.error(err);
     });
   }
