@@ -41,6 +41,41 @@
     return n ? n.split(" ").filter(Boolean) : [];
   }
 
+  const COLOR_FAMILIES = {
+    neutros: ["negro", "blanco", "gris", "beige", "crudo", "crema", "marrón", "black", "white", "grey", "gray", "brown"],
+    calidos: ["rojo", "naranja", "amarillo", "rosa", "red", "orange", "yellow", "pink"],
+    frios: ["azul", "azul marino", "verde", "morado", "blue", "navy", "green", "purple"],
+  };
+  const COLOR_FAMILY_MAP = new Map(
+    Object.entries(COLOR_FAMILIES).flatMap(([family, names]) =>
+      names.map((name) => [normalizeText(name), family])),
+  );
+
+  function colorFamily(name) {
+    return COLOR_FAMILY_MAP.get(normalizeText(name)) || "otros";
+  }
+
+  function buildColorComposition(items) {
+    const counts = countBy(items, "color");
+    const total = items.length;
+    const entries = counts.map(([name, count]) => ({
+      name,
+      count,
+      percent: total ? Math.round((count / total) * 100) : 0,
+    }));
+    const families = { neutros: 0, calidos: 0, frios: 0, otros: 0 };
+    for (const entry of entries) families[colorFamily(entry.name)] += entry.count;
+
+    return {
+      total,
+      entries,
+      legendLabels: entries.map((e) => `${e.name} (${e.count}, ${e.percent}%)`),
+      tooltipLabels: entries.map((e) => `${e.name}: ${e.count} (${e.percent}%)`),
+      principales: entries.slice(0, 3).map((e) => e.name),
+      families,
+    };
+  }
+
   function colorFor(name) {
     const key = String(name || "").trim().toLowerCase();
     if (/^#[0-9a-f]{6}$/i.test(key)) return key;
@@ -219,6 +254,13 @@
 
     renderTableAndCheck();
 
+    const colorComposition = buildColorComposition(items);
+    const colorSummary = el("color-summary");
+    colorSummary.innerHTML = colorComposition.total ? `
+      <p class="color-summary-line">Principales: ${escapeHtml(colorComposition.principales.join(", "))}</p>
+      <p class="color-summary-line">Neutros: ${colorComposition.families.neutros} · Cálidos: ${colorComposition.families.calidos} · Fríos: ${colorComposition.families.frios} · Otros: ${colorComposition.families.otros}</p>
+    ` : "";
+
     if (typeof Chart === "undefined") {
       console.warn("Chart.js failed to load; charts skipped.");
       return;
@@ -253,11 +295,11 @@
     new Chart(el("chart-color"), {
       type: "doughnut",
       data: {
-        labels: colorCounts.map(([name]) => name),
+        labels: colorComposition.legendLabels,
         datasets: [{
           label: "Prendas",
-          data: colorCounts.map(([, count]) => count),
-          backgroundColor: colorCounts.map(([name]) => colorFor(name)),
+          data: colorComposition.entries.map((e) => e.count),
+          backgroundColor: colorComposition.entries.map((e) => colorFor(e.name)),
           borderColor: "#fffdf9",
           borderWidth: 3,
           hoverOffset: 8,
@@ -267,7 +309,10 @@
         responsive: true, maintainAspectRatio: false, cutout: "64%",
         plugins: {
           legend: { position: "right", labels: { boxWidth: 12, boxHeight: 12, padding: 14 } },
-          tooltip: { backgroundColor: "#1f4d3c" },
+          tooltip: {
+            backgroundColor: "#1f4d3c",
+            callbacks: { label: (ctx) => colorComposition.tooltipLabels[ctx.dataIndex] },
+          },
         },
       },
     });

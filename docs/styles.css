@@ -105,6 +105,9 @@ code { background: #eee9dd; padding: 1px 6px; border-radius: 6px; font-size: 0.9
 .meta-muted { color: var(--muted); font-size: 0.8rem; }
 .chart-wrap { position: relative; height: 300px; }
 .chart-wrap-donut { height: 300px; }
+.color-summary { margin-top: 14px; color: var(--muted); font-size: 0.84rem; line-height: 1.6; }
+.color-summary:empty { display: none; }
+.color-summary-line { margin: 0; }
 
 /* Purchase check */
 .panel-check { margin-bottom: 20px; }
