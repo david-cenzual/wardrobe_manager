@@ -67,3 +67,17 @@ def test_admin_reports_missing_category_file(admin_server):
     assert error.value.code == 500
     payload = json.loads(error.value.read().decode("utf-8"))
     assert "categor" in payload["error"].lower()
+
+
+def test_admin_reports_malformed_category_file(admin_server):
+    base_url, data_dir = admin_server
+    (data_dir / "categories.json").write_text(
+        json.dumps([{"id": "incompleta"}]), encoding="utf-8"
+    )
+
+    with pytest.raises(urllib.error.HTTPError) as error:
+        get_json(f"{base_url}/api/items")
+
+    assert error.value.code == 500
+    payload = json.loads(error.value.read().decode("utf-8"))
+    assert "categor" in payload["error"].lower()

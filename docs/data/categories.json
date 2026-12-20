@@ -1,154 +1,152 @@
-{
-  "categories": [
-    {
-      "id": "parte-superior",
-      "label": "Parte superior",
-      "types": [
-        "blusa",
-        "body",
-        "camisa",
-        "camisa de franela",
-        "camisa de manga corta",
-        "camisa de manga larga",
-        "camisa de vestir",
-        "camisa hawaiana",
-        "camisa vaquera",
-        "camiseta",
-        "camiseta básica",
-        "camiseta de manga larga",
-        "camiseta de pijama",
-        "camiseta de tirantes",
-        "camiseta estampada",
-        "jersey",
-        "jersey de cuello alto",
-        "jersey de pico",
-        "jersey fino",
-        "polo",
-        "sobrecamisa",
-        "sudadera",
-        "sudadera con capucha",
-        "sudadera con cremallera",
-        "sudadera oversize",
-        "top",
-        "túnica"
-      ]
-    },
-    {
-      "id": "parte-inferior",
-      "label": "Parte inferior",
-      "types": [
-        "bermuda vaquera",
-        "bermudas",
-        "falda",
-        "falda larga",
-        "falda midi",
-        "falda vaquera",
-        "leggins",
-        "mallas",
-        "minifalda",
-        "pantalón",
-        "pantalón cargo",
-        "pantalón corto",
-        "pantalón de chándal",
-        "pantalón de lino",
-        "pantalón de pana",
-        "pantalón de pijama",
-        "pantalón de vestir",
-        "pantalón jogger",
-        "pantalón pitillo",
-        "pantalón vaquero",
-        "vaqueros",
-        "vaqueros cortos"
-      ]
-    },
-    {
-      "id": "cuerpo-entero",
-      "label": "Cuerpo entero",
-      "types": [
-        "bata",
-        "batín",
-        "bañador",
-        "bikini",
-        "camisón",
-        "chándal",
-        "conjunto deportivo",
-        "mono",
-        "mono corto",
-        "mono largo",
-        "peto",
-        "peto vaquero",
-        "pichi",
-        "pijama",
-        "ropa deportiva",
-        "traje",
-        "vestido",
-        "vestido camisero",
-        "vestido corto",
-        "vestido de punto",
-        "vestido largo"
-      ]
-    },
-    {
-      "id": "abrigo",
-      "label": "Abrigo y chaquetas",
-      "types": [
-        "abrigo",
-        "americana",
-        "anorak",
-        "blazer",
-        "capa",
-        "cazadora",
-        "chaleco",
-        "chaleco acolchado",
-        "chaqueta",
-        "chaqueta de punto",
-        "chaqueta vaquera",
-        "chaquetón",
-        "chubasquero",
-        "cortavientos",
-        "cárdigan",
-        "forro polar",
-        "gabardina",
-        "impermeable",
-        "kimono",
-        "parka",
-        "plumífero",
-        "poncho",
-        "trench"
-      ]
-    },
-    {
-      "id": "calzado",
-      "label": "Calzado",
-      "types": [
-        "botas",
-        "botines",
-        "mocasines",
-        "sandalias",
-        "zapatillas",
-        "zapatillas deportivas",
-        "zapatos"
-      ]
-    },
-    {
-      "id": "accesorio",
-      "label": "Accesorio",
-      "types": [
-        "bolso",
-        "bufanda",
-        "cinturón",
-        "gorra",
-        "guantes",
-        "mochila",
-        "sombrero"
-      ]
-    },
-    {
-      "id": "ropa-interior",
-      "label": "Ropa interior",
-      "types": [
-        "camiseta interior"
-      ]
-    }
-  ]
-}
+[
+  {
+    "id": "parte-superior",
+    "label": "Parte superior",
+    "types": [
+      "blusa",
+      "body",
+      "camisa",
+      "camisa de franela",
+      "camisa de manga corta",
+      "camisa de manga larga",
+      "camisa de vestir",
+      "camisa hawaiana",
+      "camisa vaquera",
+      "camiseta",
+      "camiseta básica",
+      "camiseta de manga larga",
+      "camiseta de pijama",
+      "camiseta de tirantes",
+      "camiseta estampada",
+      "jersey",
+      "jersey de cuello alto",
+      "jersey de pico",
+      "jersey fino",
+      "polo",
+      "sobrecamisa",
+      "sudadera",
+      "sudadera con capucha",
+      "sudadera con cremallera",
+      "sudadera oversize",
+      "top",
+      "túnica"
+    ]
+  },
+  {
+    "id": "parte-inferior",
+    "label": "Parte inferior",
+    "types": [
+      "bermuda vaquera",
+      "bermudas",
+      "falda",
+      "falda larga",
+      "falda midi",
+      "falda vaquera",
+      "leggins",
+      "mallas",
+      "minifalda",
+      "pantalón",
+      "pantalón cargo",
+      "pantalón corto",
+      "pantalón de chándal",
+      "pantalón de lino",
+      "pantalón de pana",
+      "pantalón de pijama",
+      "pantalón de vestir",
+      "pantalón jogger",
+      "pantalón pitillo",
+      "pantalón vaquero",
+      "vaqueros",
+      "vaqueros cortos"
+    ]
+  },
+  {
+    "id": "cuerpo-entero",
+    "label": "Cuerpo entero",
+    "types": [
+      "bata",
+      "batín",
+      "bañador",
+      "bikini",
+      "camisón",
+      "chándal",
+      "conjunto deportivo",
+      "mono",
+      "mono corto",
+      "mono largo",
+      "peto",
+      "peto vaquero",
+      "pichi",
+      "pijama",
+      "ropa deportiva",
+      "traje",
+      "vestido",
+      "vestido camisero",
+      "vestido corto",
+      "vestido de punto",
+      "vestido largo"
+    ]
+  },
+  {
+    "id": "abrigo",
+    "label": "Abrigo y chaquetas",
+    "types": [
+      "abrigo",
+      "americana",
+      "anorak",
+      "blazer",
+      "capa",
+      "cazadora",
+      "chaleco",
+      "chaleco acolchado",
+      "chaqueta",
+      "chaqueta de punto",
+      "chaqueta vaquera",
+      "chaquetón",
+      "chubasquero",
+      "cortavientos",
+      "cárdigan",
+      "forro polar",
+      "gabardina",
+      "impermeable",
+      "kimono",
+      "parka",
+      "plumífero",
+      "poncho",
+      "trench"
+    ]
+  },
+  {
+    "id": "calzado",
+    "label": "Calzado",
+    "types": [
+      "botas",
+      "botines",
+      "mocasines",
+      "sandalias",
+      "zapatillas",
+      "zapatillas deportivas",
+      "zapatos"
+    ]
+  },
+  {
+    "id": "accesorio",
+    "label": "Accesorio",
+    "types": [
+      "bolso",
+      "bufanda",
+      "cinturón",
+      "gorra",
+      "guantes",
+      "mochila",
+      "sombrero"
+    ]
+  },
+  {
+    "id": "ropa-interior",
+    "label": "Ropa interior",
+    "types": [
+      "camiseta interior"
+    ]
+  }
+]

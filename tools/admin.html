@@ -185,6 +185,7 @@
       const status = byId("status");
       const items = byId("items");
       const count = byId("count");
+      const UNCATEGORIZED_LABEL = "Sin categoría";
       let categoryByType = new Map();
 
       const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({
@@ -225,14 +226,14 @@
         return data;
       }
 
-      function renderTypes(categories) {
+      function renderCategoryOptions(categories) {
         type.innerHTML = "";
-        categoryByType = new Map();
+        const lookup = new Map();
         for (const group of categories) {
           const optgroup = document.createElement("optgroup");
           optgroup.label = group.label;
           for (const t of group.types) {
-            categoryByType.set(t, group.label);
+            lookup.set(t, group.label);
             const opt = document.createElement("option");
             opt.value = t;
             opt.textContent = t.charAt(0).toUpperCase() + t.slice(1);
@@ -240,12 +241,15 @@
           }
           type.appendChild(optgroup);
         }
+        return lookup;
       }
 
       async function loadItems() {
         try {
           const data = await api("/api/items");
-          if (Array.isArray(data.categories) && data.categories.length) renderTypes(data.categories);
+          if (Array.isArray(data.categories) && data.categories.length) {
+            categoryByType = renderCategoryOptions(data.categories);
+          }
           count.textContent = `${data.items.length} ${data.items.length === 1 ? "prenda" : "prendas"}`;
           if (!data.items.length) {
             items.innerHTML = '<p class="empty">Todavía no hay prendas. Añade una a la izquierda.</p>';
@@ -256,7 +260,7 @@
               <span class="dot" style="background:${escapeHtml(dotFor(item.color))}"></span>
               <div>
                 <div class="item-name">${escapeHtml(item.name || item.id)}</div>
-                <div class="item-meta">${escapeHtml(categoryByType.get(item.type) || "Sin categoría")} · ${escapeHtml(item.type)} · ${escapeHtml(item.color)} · ${escapeHtml(item.id)}</div>
+                <div class="item-meta">${escapeHtml(categoryByType.get(item.type) || UNCATEGORIZED_LABEL)} · ${escapeHtml(item.type)} · ${escapeHtml(item.color)} · ${escapeHtml(item.id)}</div>
                 ${item.notes ? `<div class="item-notes">${escapeHtml(item.notes)}</div>` : ""}
               </div>
               <button class="remove" type="button" data-id="${escapeHtml(item.id)}" data-name="${escapeHtml(item.name || item.id)}">Quitar</button>

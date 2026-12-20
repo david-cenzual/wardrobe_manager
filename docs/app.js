@@ -4,6 +4,8 @@
   const PASSPHRASE = "TestWardrobe";
 
   const SESSION_KEY = "wardrobe.unlocked";
+  const UNCATEGORIZED_ID = "sin-categoria";
+  const UNCATEGORIZED_LABEL = "Sin categoría";
   const PALETTE = {
     // Español (España)
     negro: "#2b2b2b", blanco: "#f4f2ec", gris: "#9aa0a0",
@@ -74,22 +76,49 @@
     };
   }
 
-  function normalizeCategories(data) {
-    if (!data || typeof data !== "object" || !Array.isArray(data.categories)) return null;
-    const rawCategories = data.categories;
-    const categories = [];
-    for (const entry of rawCategories) {
-      if (!entry || typeof entry !== "object") continue;
+  function normalizeGroups(data, key, withTarget = false, strict = false) {
+    const rawGroups = key ? (data && data[key]) : data;
+    if (!Array.isArray(rawGroups) || (strict && !rawGroups.length)) return null;
+    const groups = [];
+    let invalid = false;
+    const bad = () => {
+      if (strict) return true;
+      invalid = true;
+      return false;
+    };
+    for (const entry of rawGroups) {
+      if (!entry || typeof entry !== "object") {
+        if (bad()) return null;
+        continue;
+      }
       const id = typeof entry.id === "string" ? entry.id.trim() : "";
       const label = typeof entry.label === "string" ? entry.label.trim() : "";
-      if (!id || !label) continue;
-      if (!Array.isArray(entry.types) || !entry.types.length) continue;
+      if (!id || !label) {
+        if (bad()) return null;
+        continue;
+      }
+      if (!Array.isArray(entry.types) || !entry.types.length) {
+        if (bad()) return null;
+        continue;
+      }
       const types = entry.types.map((t) => (typeof t === "string" ? t.trim() : ""));
-      if (types.some((t) => !t)) continue;
-      categories.push({ id, label, types });
+      if (types.some((t) => !t)) {
+        if (bad()) return null;
+        continue;
+      }
+      const group = { id, label, types };
+      if (withTarget) {
+        const target = entry.target;
+        if (!Number.isInteger(target) || target < 0) {
+          if (bad()) return null;
+          continue;
+        }
+        group.target = target;
+      }
+      groups.push(group);
     }
-    if (rawCategories.length > 0 && categories.length === 0) return null;
-    return categories;
+    if (invalid || (rawGroups.length > 0 && groups.length === 0)) return null;
+    return groups;
   }
 
   function categoryLookup(categories) {
@@ -100,14 +129,18 @@
     return lookup;
   }
 
+  function categoryOf(type, lookup) {
+    return lookup.get(String(type || "").trim()) || UNCATEGORIZED_ID;
+  }
+
   function buildCategoryComposition(items, categories) {
     const lookup = categoryLookup(categories);
     const counts = new Map(categories.map((category) => [category.id, 0]));
     let uncategorized = 0;
     for (const item of items) {
-      const id = lookup.get(String(item.type || "").trim());
-      if (id) counts.set(id, counts.get(id) + 1);
-      else uncategorized += 1;
+      const id = categoryOf(item.type, lookup);
+      if (id === UNCATEGORIZED_ID) uncategorized += 1;
+      else counts.set(id, counts.get(id) + 1);
     }
 
     const entries = categories.map((category) => ({
@@ -116,7 +149,7 @@
       count: counts.get(category.id),
     }));
     if (uncategorized) {
-      entries.push({ id: "sin-categoria", label: "Sin categoría", count: uncategorized });
+      entries.push({ id: UNCATEGORIZED_ID, label: UNCATEGORIZED_LABEL, count: uncategorized });
     }
     const countFor = (id) => entries.find((entry) => entry.id === id)?.count || 0;
     const balance = `Superior/inferior: ${countFor("parte-superior")}/${countFor("parte-inferior")}`;
@@ -166,7 +199,7 @@
       const textMatch = qTokens.length > 0 && qTokens.every((t) => haystack.includes(t));
       const typeMatch = !!type && itemType === type;
       const colorMatch = !!color && itemColor === color;
-      const categoryMatch = !!category && (categoryByType.get(item.type) || "sin-categoria") === category;
+      const categoryMatch = !!category && categoryOf(item.type, categoryByType) === category;
 
       if (qTokens.length > 0 && !textMatch) continue;
       if (type && !typeMatch) continue;
@@ -201,26 +234,6 @@
   const TARGET_LOAD_ERROR = "No se pudo cargar target.json.";
   const CATEGORY_LOAD_ERROR = "No se pudo cargar categories.json.";
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-
-  function normalizeTargetGroups(data) {
-    if (!data || typeof data !== "object" || !Array.isArray(data.groups)) return null;
-    const rawGroups = data.groups;
-    const groups = [];
-    for (const entry of rawGroups) {
-      if (!entry || typeof entry !== "object") continue;
-      const id = typeof entry.id === "string" ? entry.id.trim() : "";
-      const label = typeof entry.label === "string" ? entry.label.trim() : "";
-      const target = entry.target;
-      if (!id || !label) continue;
-      if (!Number.isInteger(target) || target < 0) continue;
-      if (!Array.isArray(entry.types) || !entry.types.length) continue;
-      const types = entry.types.map((t) => (typeof t === "string" ? t.trim() : ""));
-      if (types.some((t) => !t)) continue;
-      groups.push({ id, label, types, target });
-    }
-    if (rawGroups.length > 0 && groups.length === 0) return null;
-    return groups;
-  }
 
   function buildGapAnalysis(items, groups) {
     const typeCounts = new Map();
@@ -313,6 +326,31 @@
         </div>
         <span class="gap-status gap-status-${c.status}">${escapeHtml(statusLabels[c.status](c))}</span>
       </li>`).join("");
+  }
+
+  function newBarChart(canvasId, labels, values) {
+    new Chart(el(canvasId), {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [{
+          label: "Prendas",
+          data: values,
+          backgroundColor: "#3d7a5b",
+          hoverBackgroundColor: "#1f4d3c",
+          borderRadius: 8,
+          maxBarThickness: 48,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { backgroundColor: "#1f4d3c" } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#ece7dc" } },
+        },
+      },
+    });
   }
 
   function render(items, updatedAt, categoriesState, targetsState) {
@@ -460,28 +498,7 @@
     Chart.defaults.font.family = '"DM Sans", system-ui, sans-serif';
     Chart.defaults.color = "#6a756e";
 
-    new Chart(el("chart-type"), {
-      type: "bar",
-      data: {
-        labels: typeCounts.map(([name]) => name),
-        datasets: [{
-          label: "Prendas",
-          data: typeCounts.map(([, count]) => count),
-          backgroundColor: "#3d7a5b",
-          hoverBackgroundColor: "#1f4d3c",
-          borderRadius: 8,
-          maxBarThickness: 48,
-        }],
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { backgroundColor: "#1f4d3c" } },
-        scales: {
-          x: { grid: { display: false } },
-          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#ece7dc" } },
-        },
-      },
-    });
+    newBarChart("chart-type", typeCounts.map(([name]) => name), typeCounts.map(([, count]) => count));
 
     new Chart(el("chart-color"), {
       type: "doughnut",
@@ -509,75 +526,44 @@
     });
 
     if (categoryComposition && categoryComposition.entries.length) {
-      new Chart(el("chart-category"), {
-        type: "bar",
-        data: {
-          labels: categoryComposition.entries.map((entry) => entry.label),
-          datasets: [{
-            label: "Prendas",
-            data: categoryComposition.entries.map((entry) => entry.count),
-            backgroundColor: "#3d7a5b",
-            hoverBackgroundColor: "#1f4d3c",
-            borderRadius: 8,
-            maxBarThickness: 48,
-          }],
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false }, tooltip: { backgroundColor: "#1f4d3c" } },
-          scales: {
-            x: { grid: { display: false } },
-            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#ece7dc" } },
-          },
-        },
-      });
+      newBarChart(
+        "chart-category",
+        categoryComposition.entries.map((entry) => entry.label),
+        categoryComposition.entries.map((entry) => entry.count),
+      );
     }
   }
 
-  async function loadTargets() {
+  async function loadGroupFile(path, label, dataKey, stateKey, withTarget, strict, fallbackError) {
+    const failed = (error) => ({ [stateKey]: null, error });
     let res;
     try {
-      res = await fetch("./data/target.json", { cache: "no-store" });
+      res = await fetch(path, { cache: "no-store" });
     } catch (_) {
-      return { groups: null, error: TARGET_LOAD_ERROR };
+      return failed(fallbackError);
     }
-    if (!res.ok) {
-      return { groups: null, error: `No se pudo cargar target.json (${res.status}).` };
-    }
+    if (!res.ok) return failed(`No se pudo cargar ${label} (${res.status}).`);
     let data;
     try {
       data = await res.json();
     } catch (_) {
-      return { groups: null, error: "El formato de target.json no es válido." };
+      return failed(`El formato de ${label} no es válido.`);
     }
-    const groups = normalizeTargetGroups(data);
-    if (!groups) {
-      return { groups: null, error: "El formato de target.json no es válido." };
-    }
-    return { groups, error: "" };
+    const groups = normalizeGroups(data, dataKey, withTarget, strict);
+    if (!groups) return failed(`El formato de ${label} no es válido.`);
+    return { [stateKey]: groups, error: "" };
   }
 
-  async function loadCategories() {
-    let res;
-    try {
-      res = await fetch("./data/categories.json", { cache: "no-store" });
-    } catch (_) {
-      return { categories: null, error: CATEGORY_LOAD_ERROR };
-    }
-    if (!res.ok) {
-      return { categories: null, error: `No se pudo cargar categories.json (${res.status}).` };
-    }
-    let data;
-    try {
-      data = await res.json();
-    } catch (_) {
-      return { categories: null, error: "El formato de categories.json no es válido." };
-    }
-    const categories = normalizeCategories(data);
-    if (!categories) {
-      return { categories: null, error: "El formato de categories.json no es válido." };
-    }
-    return { categories, error: "" };
+  function loadTargets() {
+    return loadGroupFile(
+      "./data/target.json", "target.json", "groups", "groups", true, false, TARGET_LOAD_ERROR
+    );
+  }
+
+  function loadCategories() {
+    return loadGroupFile(
+      "./data/categories.json", "categories.json", null, "categories", false, true, CATEGORY_LOAD_ERROR
+    );
   }
 
   async function loadData() {

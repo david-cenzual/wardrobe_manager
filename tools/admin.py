@@ -157,12 +157,11 @@ def load_categories() -> list[dict]:
     except json.JSONDecodeError as exc:
         raise ApiError(f"JSON inválido en {path}: {exc}", 500) from exc
 
-    raw = data.get("categories") if isinstance(data, dict) else None
-    if not isinstance(raw, list) or not raw:
-        raise ApiError("categories.json debe definir una lista 'categories' no vacía", 500)
+    if not isinstance(data, list) or not data:
+        raise ApiError("categories.json debe ser una lista no vacía de categorías", 500)
 
     categories = []
-    for entry in raw:
+    for entry in data:
         if not isinstance(entry, dict):
             raise ApiError("Cada categoría debe ser un objeto", 500)
         category_id = entry.get("id")
