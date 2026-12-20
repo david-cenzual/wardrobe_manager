@@ -105,14 +105,19 @@ code { background: #eee9dd; padding: 1px 6px; border-radius: 6px; font-size: 0.9
 .meta-muted { color: var(--muted); font-size: 0.8rem; }
 .chart-wrap { position: relative; height: 300px; }
 .chart-wrap-donut { height: 300px; }
+.panel-category { grid-column: 1 / -1; }
+.chart-wrap-category { height: 220px; }
 .color-summary { margin-top: 14px; color: var(--muted); font-size: 0.84rem; line-height: 1.6; }
 .color-summary:empty { display: none; }
 .color-summary-line { margin: 0; }
+.category-summary { margin: -4px 0 16px; color: var(--muted); font-size: 0.84rem; line-height: 1.6; }
+.category-summary:empty { display: none; }
+.category-summary.category-error { color: #b4492f; }
 
 /* Purchase check */
 .panel-check { margin-bottom: 20px; }
 .check-lead { color: var(--muted); margin: -4px 0 18px; line-height: 1.55; }
-.check-controls { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 14px; align-items: end; }
+.check-controls { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 14px; align-items: end; }
 .field { display: block; min-width: 0; }
 .field-action { min-width: 0; }
 .check-summary { min-height: 1.2em; margin: 16px 0 0; font-size: 0.92rem; color: var(--ink); font-weight: 500; }

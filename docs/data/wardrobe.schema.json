@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://david-cenzual.github.io/wardrobe_manager/data/wardrobe.schema.json",
   "title": "Armario",
-  "description": "Esquema del inventario de prendas del armario. Incluye ropa, calzado y accesorios de uso diario definidos en el esquema (sin tipos personalizados).",
+  "description": "Esquema del inventario de prendas del armario. Incluye ropa, calzado y accesorios de uso diario definidos en el esquema (sin tipos personalizados). La categoría de cada prenda no se guarda: se deriva de 'type' con data/categories.json.",
   "type": "object",
   "additionalProperties": false,
   "required": [

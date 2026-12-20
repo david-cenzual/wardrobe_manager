@@ -74,6 +74,58 @@
     };
   }
 
+  function normalizeCategories(data) {
+    if (!data || typeof data !== "object" || !Array.isArray(data.categories)) return null;
+    const rawCategories = data.categories;
+    const categories = [];
+    for (const entry of rawCategories) {
+      if (!entry || typeof entry !== "object") continue;
+      const id = typeof entry.id === "string" ? entry.id.trim() : "";
+      const label = typeof entry.label === "string" ? entry.label.trim() : "";
+      if (!id || !label) continue;
+      if (!Array.isArray(entry.types) || !entry.types.length) continue;
+      const types = entry.types.map((t) => (typeof t === "string" ? t.trim() : ""));
+      if (types.some((t) => !t)) continue;
+      categories.push({ id, label, types });
+    }
+    if (rawCategories.length > 0 && categories.length === 0) return null;
+    return categories;
+  }
+
+  function categoryLookup(categories) {
+    const lookup = new Map();
+    for (const category of categories || []) {
+      for (const type of category.types) lookup.set(type, category.id);
+    }
+    return lookup;
+  }
+
+  function buildCategoryComposition(items, categories) {
+    const lookup = categoryLookup(categories);
+    const counts = new Map(categories.map((category) => [category.id, 0]));
+    let uncategorized = 0;
+    for (const item of items) {
+      const id = lookup.get(String(item.type || "").trim());
+      if (id) counts.set(id, counts.get(id) + 1);
+      else uncategorized += 1;
+    }
+
+    const entries = categories.map((category) => ({
+      id: category.id,
+      label: category.label,
+      count: counts.get(category.id),
+    }));
+    if (uncategorized) {
+      entries.push({ id: "sin-categoria", label: "Sin categoría", count: uncategorized });
+    }
+    const countFor = (id) => entries.find((entry) => entry.id === id)?.count || 0;
+    const balance = `Superior/inferior: ${countFor("parte-superior")}/${countFor("parte-inferior")}`;
+    const summary = entries.length
+      ? `${entries.map((entry) => `${entry.label}: ${entry.count}`).join(" · ")} · ${balance}`
+      : "";
+    return { entries, summary };
+  }
+
   function colorFor(name) {
     const key = String(name || "").trim().toLowerCase();
     if (/^#[0-9a-f]{6}$/i.test(key)) return key;
@@ -99,11 +151,12 @@
       .sort((a, b) => a.localeCompare(b, "es"));
   }
 
-  function filterWardrobeItems(items, criteria) {
+  function filterWardrobeItems(items, criteria, categoryByType) {
     const qTokens = tokensOf((criteria && criteria.q) || "");
     const type = String((criteria && criteria.type) || "");
     const color = String((criteria && criteria.color) || "");
-    const active = qTokens.length > 0 || !!type || !!color;
+    const category = String((criteria && criteria.category) || "");
+    const active = qTokens.length > 0 || !!type || !!color || !!category;
     const matches = [];
 
     for (const item of items) {
@@ -113,19 +166,21 @@
       const textMatch = qTokens.length > 0 && qTokens.every((t) => haystack.includes(t));
       const typeMatch = !!type && itemType === type;
       const colorMatch = !!color && itemColor === color;
+      const categoryMatch = !!category && (categoryByType.get(item.type) || "sin-categoria") === category;
 
       if (qTokens.length > 0 && !textMatch) continue;
       if (type && !typeMatch) continue;
       if (color && !colorMatch) continue;
+      if (category && !categoryMatch) continue;
 
-      const selectedCount = (type ? 1 : 0) + (color ? 1 : 0);
-      const selectedMatchCount = (typeMatch ? 1 : 0) + (colorMatch ? 1 : 0);
+      const selectedCount = (type ? 1 : 0) + (color ? 1 : 0) + (category ? 1 : 0);
+      const selectedMatchCount = (typeMatch ? 1 : 0) + (colorMatch ? 1 : 0) + (categoryMatch ? 1 : 0);
       const allSelectedMatch = selectedCount > 0 && selectedMatchCount === selectedCount;
-      // Fuerte: text token match, or both type and color were selected and both match.
-      // Similar: a single selected dimension matched (type-only or color-only) with no text match.
+      // Fuerte: text token match, or at least two selected filters all match.
+      // Similar: a single selected dimension matched with no text match.
       // No strength when idle: the table simply shows every item.
       const strength = active
-        ? ((textMatch || (allSelectedMatch && selectedCount === 2)) ? "fuerte" : "similar")
+        ? ((textMatch || (allSelectedMatch && selectedCount >= 2)) ? "fuerte" : "similar")
         : null;
       matches.push({ item, strength });
     }
@@ -144,13 +199,14 @@
   }
 
   const TARGET_LOAD_ERROR = "No se pudo cargar target.json.";
+  const CATEGORY_LOAD_ERROR = "No se pudo cargar categories.json.";
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-  function normalizeTargetCategories(data) {
-    if (!data || typeof data !== "object" || !Array.isArray(data.categories)) return null;
-    const rawCategories = data.categories;
-    const categories = [];
-    for (const entry of rawCategories) {
+  function normalizeTargetGroups(data) {
+    if (!data || typeof data !== "object" || !Array.isArray(data.groups)) return null;
+    const rawGroups = data.groups;
+    const groups = [];
+    for (const entry of rawGroups) {
       if (!entry || typeof entry !== "object") continue;
       const id = typeof entry.id === "string" ? entry.id.trim() : "";
       const label = typeof entry.label === "string" ? entry.label.trim() : "";
@@ -160,30 +216,53 @@
       if (!Array.isArray(entry.types) || !entry.types.length) continue;
       const types = entry.types.map((t) => (typeof t === "string" ? t.trim() : ""));
       if (types.some((t) => !t)) continue;
-      categories.push({ id, label, types, target });
+      groups.push({ id, label, types, target });
     }
-    if (rawCategories.length > 0 && categories.length === 0) return null;
-    return categories;
+    if (rawGroups.length > 0 && groups.length === 0) return null;
+    return groups;
   }
 
-  function buildGapAnalysis(items, categories) {
+  function buildGapAnalysis(items, groups) {
     const typeCounts = new Map();
     for (const item of items) {
       const type = item && typeof item.type === "string" ? item.type.trim() : "";
       if (!type) continue;
       typeCounts.set(type, (typeCounts.get(type) || 0) + 1);
     }
-    return categories.map((category) => {
+    return groups.map((group) => {
       let count = 0;
-      for (const type of new Set(category.types)) count += typeCounts.get(type) || 0;
-      const diff = count - category.target;
+      for (const type of new Set(group.types)) count += typeCounts.get(type) || 0;
+      const diff = count - group.target;
       return {
-        ...category,
+        ...group,
         count,
         status: diff < 0 ? "falta" : diff > 0 ? "sobra" : "cubierto",
         difference: Math.abs(diff),
       };
     });
+  }
+
+  function renderCategoryPanel(items, categoriesState) {
+    const summary = el("category-summary");
+    const badge = el("badge-category");
+    summary.classList.remove("category-error");
+
+    if (!categoriesState || !categoriesState.categories) {
+      if (categoriesState && categoriesState.loading) {
+        badge.textContent = "cargando";
+        summary.textContent = "Cargando categorías…";
+        return;
+      }
+      badge.textContent = "sin datos";
+      summary.textContent = (categoriesState && categoriesState.error) || CATEGORY_LOAD_ERROR;
+      summary.classList.add("category-error");
+      return;
+    }
+
+    const composition = buildCategoryComposition(items, categoriesState.categories);
+    badge.textContent = plural(categoriesState.categories.length, "categoría", "categorías");
+    summary.textContent = composition.summary;
+    return composition;
   }
 
   function renderGapPanel(items, targetsState) {
@@ -192,7 +271,7 @@
     const badge = el("badge-gap");
     summary.classList.remove("gap-error");
 
-    if (!targetsState || !targetsState.categories) {
+    if (!targetsState || !targetsState.groups) {
       if (targetsState && targetsState.loading) {
         badge.textContent = "cargando";
         summary.textContent = "Cargando objetivos…";
@@ -206,14 +285,14 @@
       return;
     }
 
-    const analysis = buildGapAnalysis(items, targetsState.categories);
+    const analysis = buildGapAnalysis(items, targetsState.groups);
     const gaps = analysis.filter((c) => c.status === "falta");
     const excess = analysis.filter((c) => c.status === "sobra");
     badge.textContent = plural(gaps.length, "hueco", "huecos");
 
     const parts = [];
     if (!analysis.length) {
-      parts.push("No hay categorías definidas en target.json.");
+      parts.push("No hay grupos definidos en target.json.");
     } else {
       if (gaps.length) parts.push(`Prioriza comprar: ${gaps.map((c) => c.label).join(", ")}.`);
       if (excess.length) parts.push(`Exceso: ${excess.map((c) => c.label).join(", ")}.`);
@@ -236,9 +315,11 @@
       </li>`).join("");
   }
 
-  function render(items, updatedAt, targetsState) {
+  function render(items, updatedAt, categoriesState, targetsState) {
     const typeCounts = countBy(items, "type");
     const colorComposition = buildColorComposition(items);
+    const categories = categoriesState && categoriesState.categories;
+    const categoryByType = categoryLookup(categories);
 
     el("stat-total").textContent = items.length;
     el("stat-types").textContent = typeCounts.length;
@@ -257,6 +338,7 @@
     const checkQ = el("check-q");
     const checkType = el("check-type");
     const checkColor = el("check-color");
+    const checkCategory = el("check-category");
     const checkClear = el("check-clear");
     const checkSummary = el("check-summary");
     const checkResults = el("check-results");
@@ -272,9 +354,25 @@
     fillSelect(checkType, uniqueValues(items, "type"));
     fillSelect(checkColor, uniqueValues(items, "color"));
 
+    function fillCategorySelect() {
+      const current = checkCategory.value;
+      checkCategory.innerHTML = '<option value="">Todas</option>' + (categories || [])
+        .map((category) => `<option value="${escapeHtml(category.id)}">${escapeHtml(category.label)}</option>`)
+        .join("");
+      if ((categories || []).some((category) => category.id === current)) checkCategory.value = current;
+      checkCategory.disabled = !categories || !categories.length;
+    }
+
+    fillCategorySelect();
+
     function renderTableAndCheck() {
-      const criteria = { q: checkQ.value, type: checkType.value, color: checkColor.value };
-      const { matches, active } = filterWardrobeItems(items, criteria);
+      const criteria = {
+        q: checkQ.value,
+        type: checkType.value,
+        color: checkColor.value,
+        category: checkCategory.value,
+      };
+      const { matches, active } = filterWardrobeItems(items, criteria, categoryByType);
 
       if (active && !matches.length) {
         tbody.innerHTML = '<tr><td colspan="4" class="empty">Sin resultados.</td></tr>';
@@ -318,10 +416,12 @@
     checkQ.addEventListener("input", renderTableAndCheck);
     checkType.addEventListener("change", renderTableAndCheck);
     checkColor.addEventListener("change", renderTableAndCheck);
+    checkCategory.addEventListener("change", renderTableAndCheck);
     checkClear.addEventListener("click", () => {
       checkQ.value = "";
       checkType.value = "";
       checkColor.value = "";
+      checkCategory.value = "";
       renderTableAndCheck();
       checkQ.focus();
     });
@@ -349,6 +449,7 @@
       <p class="color-summary-line">Neutros: ${colorComposition.families.neutros} · Cálidos: ${colorComposition.families.calidos} · Fríos: ${colorComposition.families.frios} · Otros: ${colorComposition.families.otros}</p>
     ` : "";
 
+    const categoryComposition = renderCategoryPanel(items, categoriesState);
     renderGapPanel(items, targetsState);
 
     if (typeof Chart === "undefined") {
@@ -406,6 +507,31 @@
         },
       },
     });
+
+    if (categoryComposition && categoryComposition.entries.length) {
+      new Chart(el("chart-category"), {
+        type: "bar",
+        data: {
+          labels: categoryComposition.entries.map((entry) => entry.label),
+          datasets: [{
+            label: "Prendas",
+            data: categoryComposition.entries.map((entry) => entry.count),
+            backgroundColor: "#3d7a5b",
+            hoverBackgroundColor: "#1f4d3c",
+            borderRadius: 8,
+            maxBarThickness: 48,
+          }],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: "#1f4d3c" } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#ece7dc" } },
+          },
+        },
+      });
+    }
   }
 
   async function loadTargets() {
@@ -413,33 +539,58 @@
     try {
       res = await fetch("./data/target.json", { cache: "no-store" });
     } catch (_) {
-      return { categories: null, error: TARGET_LOAD_ERROR };
+      return { groups: null, error: TARGET_LOAD_ERROR };
     }
     if (!res.ok) {
-      return { categories: null, error: `No se pudo cargar target.json (${res.status}).` };
+      return { groups: null, error: `No se pudo cargar target.json (${res.status}).` };
     }
     let data;
     try {
       data = await res.json();
     } catch (_) {
-      return { categories: null, error: "El formato de target.json no es válido." };
+      return { groups: null, error: "El formato de target.json no es válido." };
     }
-    const categories = normalizeTargetCategories(data);
+    const groups = normalizeTargetGroups(data);
+    if (!groups) {
+      return { groups: null, error: "El formato de target.json no es válido." };
+    }
+    return { groups, error: "" };
+  }
+
+  async function loadCategories() {
+    let res;
+    try {
+      res = await fetch("./data/categories.json", { cache: "no-store" });
+    } catch (_) {
+      return { categories: null, error: CATEGORY_LOAD_ERROR };
+    }
+    if (!res.ok) {
+      return { categories: null, error: `No se pudo cargar categories.json (${res.status}).` };
+    }
+    let data;
+    try {
+      data = await res.json();
+    } catch (_) {
+      return { categories: null, error: "El formato de categories.json no es válido." };
+    }
+    const categories = normalizeCategories(data);
     if (!categories) {
-      return { categories: null, error: "El formato de target.json no es válido." };
+      return { categories: null, error: "El formato de categories.json no es válido." };
     }
     return { categories, error: "" };
   }
 
   async function loadData() {
     const targetsPromise = loadTargets();
+    const categoriesPromise = loadCategories();
     const res = await fetch("./data/wardrobe.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`No se pudo cargar wardrobe.json (${res.status})`);
     const data = await res.json();
     const items = Array.isArray(data) ? data : data.items;
     if (!Array.isArray(items)) throw new Error("wardrobe.json debe ser una lista o un objeto con una lista 'items'");
     const updatedAt = data && data.updatedAt ? String(data.updatedAt) : "";
-    render(items, updatedAt, { categories: null, loading: true, error: "" });
+    const categoriesState = await categoriesPromise;
+    render(items, updatedAt, categoriesState, { groups: null, loading: true, error: "" });
     const targetsState = await targetsPromise;
     renderGapPanel(items, targetsState);
   }

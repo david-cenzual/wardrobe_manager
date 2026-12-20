@@ -86,7 +86,7 @@
         <article class="panel">
           <div class="panel-head">
             <div>
-              <p class="panel-kicker">Por categoría</p>
+              <p class="panel-kicker">Por tipo</p>
               <h3 class="panel-title">Prendas por tipo</h3>
             </div>
             <span class="panel-badge" id="badge-type">0 tipos</span>
@@ -108,6 +108,19 @@
           </div>
           <div id="color-summary" class="color-summary" aria-live="polite"></div>
         </article>
+        <article class="panel panel-category">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Por categoría</p>
+              <h3 class="panel-title">Equilibrio por categoría</h3>
+            </div>
+            <span class="panel-badge" id="badge-category">0 categorías</span>
+          </div>
+          <div id="category-summary" class="category-summary" aria-live="polite"></div>
+          <div class="chart-wrap chart-wrap-category">
+            <canvas id="chart-category" aria-label="Gráfico de barras de prendas por categoría" role="img"></canvas>
+          </div>
+        </article>
       </section>
 
       <section class="panel panel-check" aria-label="Comprobar antes de comprar">
@@ -117,7 +130,7 @@
             <h3 class="panel-title">¿Ya lo tienes?</h3>
           </div>
         </div>
-        <p class="check-lead">Busca por nombre, tipo o color para ver si ya tienes algo parecido.</p>
+        <p class="check-lead">Busca por nombre, tipo, color o categoría para ver si ya tienes algo parecido.</p>
         <div class="check-controls">
           <label class="field">
             <span class="field-label">Buscar</span>
@@ -133,6 +146,12 @@
             <span class="field-label">Color</span>
             <select id="check-color" class="input">
               <option value="">Todos</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Categoría</span>
+            <select id="check-category" class="input" disabled>
+              <option value="">Todas</option>
             </select>
           </label>
           <div class="field field-action">
@@ -152,7 +171,7 @@
           </div>
           <span class="panel-badge" id="badge-gap">0 huecos</span>
         </div>
-        <p class="gap-lead">Compara tu armario con los objetivos básicos definidos en <code>data/target.json</code>.</p>
+        <p class="gap-lead">Compara tu armario con los grupos básicos definidos en <code>data/target.json</code>.</p>
         <div id="gap-summary" class="gap-summary" aria-live="polite"></div>
         <ul id="gap-list" class="gap-list" aria-label="Categorías de cobertura"></ul>
       </section>

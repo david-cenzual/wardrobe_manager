@@ -99,12 +99,12 @@ This note reviews the current `wardrobe_manager` SPA and proposes concrete impro
 - **Sources:** Schema.org `Product` (`size`, `color`, `material`, `category` show apparel is modeled as structured product data); codebase `docs/data/wardrobe.schema.json` and `docs/README.md` ("sin accesorios").
 
 #### C2. Add a parent `category` field (garment family)
-- [ ] Grilled
-- [ ] Implemented
-- **What:** Add `category` (parte superior, parte inferior, cuerpo entero, abrigo, calzado, accesorio, ropa interior, deporte) alongside specific `type`.
+- [x] Grilled
+- [x] Implemented
+- **What:** Derive `category` (parte superior, parte inferior, cuerpo entero, abrigo, calzado, accesorio, ropa interior) from the closed `type` enum via `docs/data/categories.json`; no category is stored per item.
 - **Why it helps:** Stable analytics even when `type` is detailed; enables "tops vs bottoms" balance and better charts. Reduces pressure to overload `type`.
-- **Data/model changes:** New required-or-optional field in schema; backfill script in admin or one-off migration.
-- **Complexity:** Medium (migration + UI/chart/admin updates).
+- **Data/model changes:** New `docs/data/categories.json` mapping file; no per-item schema field and no backfill/migration (grilled decision).
+- **Complexity:** Medium (mapping + UI/chart/admin updates).
 - **Sources:** Schema.org `Product.category` (category concept); *Inference* for the specific taxonomy.
 
 ### D. Preference / favorite tracking
@@ -193,7 +193,7 @@ This note reviews the current `wardrobe_manager` SPA and proposes concrete impro
 3. **B2 Occasion/season coverage**.
 
 ### Phase 4 — Richer but heavier (Medium-Large)
-1. **C2 Parent category migration** (if type list keeps growing).
+1. **C2 Derived parent category** (done; no migration needed).
 2. **E2 Images** (repo-managed assets or careful local storage strategy).
 3. Optional: local edit mode that generates JSON patch/download for commit (still static; no backend). *Inference.*
 

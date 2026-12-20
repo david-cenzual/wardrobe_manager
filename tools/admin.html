@@ -143,7 +143,7 @@
           </div>
           <p id="status" class="status info" role="status" aria-live="polite"></p>
         </form>
-        <p class="foot">Los tipos vienen del esquema <code>docs/data/wardrobe.schema.json</code>. Solo se permiten tipos definidos (ropa, calzado y accesorios de uso diario; no tipos personalizados). Un color personalizado se guarda como valor hexadecimal (p. ej. <code>#8a6f4e</code>).</p>
+        <p class="foot">Los tipos vienen del esquema <code>docs/data/wardrobe.schema.json</code> y se agrupan por categoría según <code>docs/data/categories.json</code>. Solo se permiten tipos definidos (ropa, calzado y accesorios de uso diario; no tipos personalizados). Un color personalizado se guarda como valor hexadecimal (p. ej. <code>#8a6f4e</code>).</p>
       </section>
 
       <section class="card">
@@ -185,6 +185,7 @@
       const status = byId("status");
       const items = byId("items");
       const count = byId("count");
+      let categoryByType = new Map();
 
       const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -224,20 +225,27 @@
         return data;
       }
 
-      function renderTypes(types) {
+      function renderTypes(categories) {
         type.innerHTML = "";
-        for (const t of types) {
-          const opt = document.createElement("option");
-          opt.value = t;
-          opt.textContent = t.charAt(0).toUpperCase() + t.slice(1);
-          type.appendChild(opt);
+        categoryByType = new Map();
+        for (const group of categories) {
+          const optgroup = document.createElement("optgroup");
+          optgroup.label = group.label;
+          for (const t of group.types) {
+            categoryByType.set(t, group.label);
+            const opt = document.createElement("option");
+            opt.value = t;
+            opt.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+            optgroup.appendChild(opt);
+          }
+          type.appendChild(optgroup);
         }
       }
 
       async function loadItems() {
         try {
           const data = await api("/api/items");
-          if (Array.isArray(data.types) && data.types.length) renderTypes(data.types);
+          if (Array.isArray(data.categories) && data.categories.length) renderTypes(data.categories);
           count.textContent = `${data.items.length} ${data.items.length === 1 ? "prenda" : "prendas"}`;
           if (!data.items.length) {
             items.innerHTML = '<p class="empty">Todavía no hay prendas. Añade una a la izquierda.</p>';
@@ -248,7 +256,7 @@
               <span class="dot" style="background:${escapeHtml(dotFor(item.color))}"></span>
               <div>
                 <div class="item-name">${escapeHtml(item.name || item.id)}</div>
-                <div class="item-meta">${escapeHtml(item.type)} · ${escapeHtml(item.color)} · ${escapeHtml(item.id)}</div>
+                <div class="item-meta">${escapeHtml(categoryByType.get(item.type) || "Sin categoría")} · ${escapeHtml(item.type)} · ${escapeHtml(item.color)} · ${escapeHtml(item.id)}</div>
                 ${item.notes ? `<div class="item-notes">${escapeHtml(item.notes)}</div>` : ""}
               </div>
               <button class="remove" type="button" data-id="${escapeHtml(item.id)}" data-name="${escapeHtml(item.name || item.id)}">Quitar</button>

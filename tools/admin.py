@@ -147,6 +147,41 @@ def allowed_types() -> list[str]:
     return types
 
 
+def load_categories() -> list[dict]:
+    path = DATA_FILE.with_name("categories.json")
+    try:
+        with path.open(encoding="utf-8") as handle:
+            data = json.load(handle)
+    except FileNotFoundError as exc:
+        raise ApiError(f"No se encontró el archivo de categorías: {path}", 500) from exc
+    except json.JSONDecodeError as exc:
+        raise ApiError(f"JSON inválido en {path}: {exc}", 500) from exc
+
+    raw = data.get("categories") if isinstance(data, dict) else None
+    if not isinstance(raw, list) or not raw:
+        raise ApiError("categories.json debe definir una lista 'categories' no vacía", 500)
+
+    categories = []
+    for entry in raw:
+        if not isinstance(entry, dict):
+            raise ApiError("Cada categoría debe ser un objeto", 500)
+        category_id = entry.get("id")
+        label = entry.get("label")
+        types = entry.get("types")
+        if not isinstance(category_id, str) or not category_id.strip():
+            raise ApiError("Cada categoría necesita un 'id' no vacío", 500)
+        if not isinstance(label, str) or not label.strip():
+            raise ApiError("Cada categoría necesita un 'label' no vacío", 500)
+        if (
+            not isinstance(types, list)
+            or not types
+            or not all(isinstance(t, str) and t.strip() for t in types)
+        ):
+            raise ApiError(f"La categoría '{category_id}' no define tipos válidos", 500)
+        categories.append({"id": category_id, "label": label, "types": types})
+    return categories
+
+
 def load_data() -> dict:
     try:
         with DATA_FILE.open(encoding="utf-8") as handle:
@@ -257,6 +292,7 @@ class Handler(BaseHTTPRequestHandler):
                     "updatedAt": data.get("updatedAt", ""),
                     "file": str(DATA_FILE),
                     "types": allowed_types(),
+                    "categories": load_categories(),
                 })
             elif path == "/api/types":
                 self._json(200, {"ok": True, "types": allowed_types()})
