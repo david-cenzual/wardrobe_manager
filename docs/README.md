@@ -6,7 +6,7 @@ Panel estático y sin coste para un armario personal. Lee un archivo JSON y mues
 
 - `index.html`, `styles.css`, `app.js` — toda la aplicación (HTML/CSS/JS plano).
 - `data/wardrobe.json` — tu inventario. Cada prenda tiene `id`, `name`, `type`, `color` y `notes` opcional.
-- `data/wardrobe.schema.json` — JSON Schema que define el modelo de datos y la lista de tipos de prenda permitidos.
+- `data/wardrobe.schema.json` — JSON Schema que define el modelo de datos y la lista de tipos permitidos (ropa, calzado y accesorios de uso diario).
 - `data/target.json` — objetivos de cobertura del armario (categorías básicas, tipos que agrupa cada una y cantidad objetivo). Se edita en el repositorio y se publica con commit y push; el panel compara el inventario con estos objetivos.
 - Los recuentos y gráficos se calculan a partir de las prendas; no hay contadores que mantener.
 - Para actualizar: edita `data/wardrobe.json`, haz commit y push. GitHub Pages sirve el archivo nuevo y el panel lo refleja al recargar (la carga de datos no usa caché).
@@ -24,7 +24,7 @@ El archivo puede ser una lista de prendas o un objeto `{ "$schema": "./wardrobe.
 El modelo está definido en `data/wardrobe.schema.json` (JSON Schema draft 2020-12). Reglas principales:
 
 - Cada prenda necesita `id`, `name`, `type` y `color`; `notes` es opcional.
-- `type` debe ser uno de los tipos permitidos por el esquema (lista extensa de prendas, **sin accesorios** y sin tipos personalizados). Ejemplos: `camisa`, `camiseta`, `camiseta de manga larga`, `pantalón vaquero`, `vaqueros`, `sudadera`, `sudadera con capucha`, `jersey`, `chaqueta`, `abrigo`, `vestido`, `traje`, etc.
+- `type` debe ser uno de los tipos permitidos por el esquema (lista extensa de ropa, calzado y accesorios de uso diario; **sin tipos personalizados**). Ejemplos: `camisa`, `camiseta`, `pantalón vaquero`, `sudadera`, `jersey`, `chaqueta`, `abrigo`, `vestido`, `zapatillas`, `bolso`, etc.
 - El panel agrupa por el texto exacto de `type`, así que usa siempre un tipo del esquema.
 
 Para añadir o quitar prendas sin editar JSON a mano, usa la herramienta local: `python3 tools/admin.py` desde la raíz del repo y abre http://127.0.0.1:8765 (ver `tools/README.md`). Es solo local y no la sirve GitHub Pages.

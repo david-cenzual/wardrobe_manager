@@ -18,7 +18,7 @@ No necesita dependencias aparte de Python 3. El servidor solo escucha en `127.0.
 
 - Lee y escribe `docs/data/wardrobe.json` (de forma atómica, para no dejar el archivo a medias).
 - Carga los tipos permitidos desde `docs/data/wardrobe.schema.json` y los muestra en el desplegable.
-- **No permite tipos personalizados ni accesorios**: solo se pueden elegir los tipos definidos en el esquema.
+- **No permite tipos personalizados**: solo se pueden elegir los tipos definidos en el esquema (ropa, calzado y accesorios de uso diario; no joyería/relojes ni ropa interior/calcetines en esta versión).
 - Genera un id corto según el tipo, p. ej. `cm-001` para una camisa o `vq-001` para unos vaqueros.
 - Actualiza `updatedAt` con la fecha de hoy al añadir o quitar una prenda.
 - Los colores con nombre se guardan como nombre (`azul marino`, `beige`, …). El selector de color guarda un valor hexadecimal (`#8a6f4e`) cuando eliges “Color personalizado…”.

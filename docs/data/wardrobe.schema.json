@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://david-cenzual.github.io/wardrobe_manager/data/wardrobe.schema.json",
   "title": "Armario",
-  "description": "Esquema del inventario de prendas del armario. Solo se permiten prendas de los tipos definidos (sin accesorios).",
+  "description": "Esquema del inventario de prendas del armario. Incluye ropa, calzado y accesorios de uso diario definidos en el esquema (sin tipos personalizados).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -52,7 +52,7 @@
         },
         "type": {
           "type": "string",
-          "description": "Tipo de prenda. Debe ser uno de los tipos permitidos (sin accesorios).",
+          "description": "Tipo de prenda o complemento. Debe ser uno de los tipos permitidos por el esquema (sin tipos personalizados).",
           "enum": [
             "abrigo",
             "americana",
@@ -66,6 +66,10 @@
             "blazer",
             "blusa",
             "body",
+            "bolso",
+            "botas",
+            "botines",
+            "bufanda",
             "camisa",
             "camisa de franela",
             "camisa de manga corta",
@@ -91,6 +95,7 @@
             "chaquetón",
             "chubasquero",
             "chándal",
+            "cinturón",
             "conjunto deportivo",
             "cortavientos",
             "cárdigan",
@@ -100,6 +105,8 @@
             "falda vaquera",
             "forro polar",
             "gabardina",
+            "gorra",
+            "guantes",
             "impermeable",
             "jersey",
             "jersey de cuello alto",
@@ -109,6 +116,8 @@
             "leggins",
             "mallas",
             "minifalda",
+            "mocasines",
+            "mochila",
             "mono",
             "mono corto",
             "mono largo",
@@ -132,7 +141,9 @@
             "polo",
             "poncho",
             "ropa deportiva",
+            "sandalias",
             "sobrecamisa",
+            "sombrero",
             "sudadera",
             "sudadera con capucha",
             "sudadera con cremallera",
@@ -147,7 +158,10 @@
             "vestido camisero",
             "vestido corto",
             "vestido de punto",
-            "vestido largo"
+            "vestido largo",
+            "zapatillas",
+            "zapatillas deportivas",
+            "zapatos"
           ]
         },
         "color": {

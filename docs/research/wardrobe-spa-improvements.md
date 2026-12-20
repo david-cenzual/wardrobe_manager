@@ -85,8 +85,8 @@ This note reviews the current `wardrobe_manager` SPA and proposes concrete impro
 ### C. Missing clothing types / taxonomy
 
 #### C1. Expand schema taxonomy to real wardrobe coverage
-- [ ] Grilled
-- [ ] Implemented
+- [x] Grilled
+- [x] Implemented
 - **What:** Extend `type` enum to cover missing real-world categories. Based on current schema/readme, the model is clothing-only and excludes accessories and shoes; it also misses common basics present in real wardrobes.
 - **Why it helps:** Users cannot track what the schema cannot represent; missing categories distort stats and buying decisions (e.g., shoe/outerwear gaps invisible). Schema.org's product model includes broad apparel/size attributes, indicating these are normal product descriptors. *Inference:* exact category list for this personal app.
 - **Data/model changes:** Update `docs/data/wardrobe.schema.json` enum; update admin type labels/grouping; migrate existing data only if renaming.
